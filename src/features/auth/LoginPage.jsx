@@ -4,6 +4,7 @@ import { Navigate, useSearchParams } from "react-router-dom";
 import { apiErrorMessage } from "../../app/api";
 import { Button } from "../../ui/Button";
 import { Field } from "../../ui/Field";
+import { validateLogin } from "./accountRules";
 import { useLoginMutation } from "./authApi";
 import { selectToken } from "./authSlice";
 import { AuthLayout, FormError } from "./AuthLayout";
@@ -18,10 +19,18 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState(null);
+  const [fieldErrors, setFieldErrors] = useState({});
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError(null);
+    const errors = validateLogin({ email, password });
+    setFieldErrors(errors);
+    const firstInvalid = Object.keys(errors)[0];
+    if (firstInvalid) {
+      document.getElementById(`login-${firstInvalid}`)?.focus();
+      return;
+    }
     try {
       await login({ email, password }).unwrap();
     } catch (err) {
@@ -44,13 +53,14 @@ export default function LoginPage() {
       switchLabel="Create an account"
       switchTo={`/signup${rawNext ? `?next=${encodeURIComponent(next)}` : ""}`}
     >
-      <form onSubmit={handleSubmit}>
+      <form noValidate onSubmit={handleSubmit}>
         <Field
           id="login-email"
           label="Email"
           type="email"
           autoComplete="email"
           required
+          error={fieldErrors.email}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
@@ -60,6 +70,7 @@ export default function LoginPage() {
           type="password"
           autoComplete="current-password"
           required
+          error={fieldErrors.password}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />

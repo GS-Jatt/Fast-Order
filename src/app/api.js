@@ -41,7 +41,23 @@ export function signOut() {
   };
 }
 
-/** The server's `{ "error": "..." }` message, or a generic one for network failures. */
+// Friendlier copy for API messages people commonly hit; keyed by the API's
+// exact text. Anything else is shown as the API wrote it, sentence-cased.
+const FRIENDLY_API_MESSAGES = {
+  "invalid email or password":
+    "That email and password don't match. Try again, or create an account.",
+  "an account with this email already exists":
+    "There's already an account with this email. Sign in instead.",
+  "cart is empty": "Your bill is empty. Add something from the menu first.",
+};
+
+/** A sentence for the person: the server's `{ "error": "..." }` message, or a generic one for network failures. */
 export function apiErrorMessage(error) {
-  return error?.data?.error ?? "Something went wrong. Please try again.";
+  const message = error?.data?.error;
+  if (!message)
+    return "Something went wrong. Check your connection and try again.";
+  const friendly = FRIENDLY_API_MESSAGES[message];
+  if (friendly) return friendly;
+  const sentence = message.charAt(0).toUpperCase() + message.slice(1);
+  return /[.!?]$/.test(sentence) ? sentence : `${sentence}.`;
 }

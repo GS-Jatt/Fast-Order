@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import styled from "styled-components";
 import { LuArrowLeft, LuWifiOff } from "react-icons/lu";
 import { Button } from "../../ui/Button";
@@ -38,23 +38,14 @@ const Info = styled.div`
   gap: var(--space-4);
 
   & h1 {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
     font-size: var(--text-display);
     font-weight: 800;
   }
   & > p {
     font-size: var(--text-lg);
-    color: var(--color-ink-muted);
-  }
-`;
-
-const Meta = styled.p`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  font-weight: 600;
-
-  & a {
     color: var(--color-ink-muted);
   }
 `;
@@ -90,10 +81,11 @@ function capitalise(word) {
   return word.charAt(0).toUpperCase() + word.slice(1);
 }
 
-function Back() {
+/** Back to the menu, filtered to the dish's category once it is known. */
+function Back({ category }) {
   return (
-    <BackLink to="/">
-      <LuArrowLeft size={18} aria-hidden /> Menu
+    <BackLink to={category ? `/?category=${category.id}` : "/"}>
+      <LuArrowLeft size={18} aria-hidden /> {category ? category.name : "Menu"}
     </BackLink>
   );
 }
@@ -145,20 +137,14 @@ export default function ItemDetailPage() {
 
   return (
     <>
-      <Back />
+      <Back category={category} />
       <Layout>
         <Photo src={item.imageUrl} alt={item.name} $soldOut={item.soldOut} width="800" height="600" />
         <Info>
-          <Meta>
-            <VegMark isVeg={item.isVeg} size={18} showLabel />
-            {category && (
-              <>
-                <span aria-hidden="true">·</span>
-                <Link to={`/?category=${category.id}`}>{category.name}</Link>
-              </>
-            )}
-          </Meta>
-          <h1>{item.name}</h1>
+          <h1>
+            <VegMark isVeg={item.isVeg} size={20} />
+            {item.name}
+          </h1>
           <p>{item.description}</p>
           {item.ingredients.length > 0 && (
             <section aria-label="Ingredients">

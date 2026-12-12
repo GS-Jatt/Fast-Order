@@ -12,6 +12,14 @@ import { formatPaise } from "../../utils/money";
 import { selectCurrentUser } from "../auth/authSlice";
 import { Bill } from "../cart/Bill";
 import { useCart } from "../cart/useCart";
+import {
+  ADDRESS_MAX_CHARS,
+  NAME_MAX_CHARS,
+  NOTE_MAX_CHARS,
+  PHONE_MAX_DIGITS,
+  PHONE_MIN_DIGITS,
+  validateDelivery,
+} from "./deliveryRules";
 import { usePlaceOrderMutation } from "./ordersApi";
 
 const Layout = styled.div`
@@ -51,8 +59,12 @@ const Summary = styled.div`
   }
 `;
 
-// Same limits the API enforces; the API's message is shown if they differ.
-const PHONE_PATTERN = "\\+?[0-9 \\-]{7,20}";
+const FIELD_IDS = {
+  deliveryName: "checkout-name",
+  phone: "checkout-phone",
+  address: "checkout-address",
+  note: "checkout-note",
+};
 
 export default function CheckoutPage() {
   const user = useSelector(selectCurrentUser);
@@ -64,11 +76,19 @@ export default function CheckoutPage() {
   const [address, setAddress] = useState("");
   const [note, setNote] = useState("");
   const [error, setError] = useState(null);
+  const [fieldErrors, setFieldErrors] = useState({});
   const [placedOrderId, setPlacedOrderId] = useState(null);
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError(null);
+    const errors = validateDelivery({ deliveryName, phone, address, note });
+    setFieldErrors(errors);
+    const firstInvalid = Object.keys(errors)[0];
+    if (firstInvalid) {
+      document.getElementById(FIELD_IDS[firstInvalid])?.focus();
+      return;
+    }
     try {
       const order = await placeOrder({
         deliveryName,
@@ -95,13 +115,14 @@ export default function CheckoutPage() {
       <Layout>
         <div>
           <h1>Where should we deliver?</h1>
-          <Form onSubmit={handleSubmit}>
+          <Form noValidate onSubmit={handleSubmit}>
             <Field
               id="checkout-name"
               label="Name"
               autoComplete="name"
               required
-              maxLength={80}
+              maxLength={NAME_MAX_CHARS}
+              error={fieldErrors.deliveryName}
               value={deliveryName}
               onChange={(e) => setDeliveryName(e.target.value)}
             />
@@ -112,8 +133,8 @@ export default function CheckoutPage() {
               inputMode="tel"
               autoComplete="tel"
               required
-              pattern={PHONE_PATTERN}
-              hint="7 to 15 digits. Spaces, dashes and a leading + are fine."
+              hint={`${PHONE_MIN_DIGITS} to ${PHONE_MAX_DIGITS} digits. Spaces, dashes and a leading + are fine.`}
+              error={fieldErrors.phone}
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
             />
@@ -123,10 +144,10 @@ export default function CheckoutPage() {
               label="Address"
               autoComplete="street-address"
               required
-              minLength={5}
-              maxLength={300}
+              maxLength={ADDRESS_MAX_CHARS}
               rows={3}
               hint="House, street and area, so the rider can find you."
+              error={fieldErrors.address}
               value={address}
               onChange={(e) => setAddress(e.target.value)}
             />
@@ -134,8 +155,9 @@ export default function CheckoutPage() {
               as="textarea"
               id="checkout-note"
               label="Note for the kitchen (optional)"
-              maxLength={300}
+              maxLength={NOTE_MAX_CHARS}
               rows={2}
+              error={fieldErrors.note}
               value={note}
               onChange={(e) => setNote(e.target.value)}
             />

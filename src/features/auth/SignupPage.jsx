@@ -4,6 +4,12 @@ import { Navigate, useSearchParams } from "react-router-dom";
 import { apiErrorMessage } from "../../app/api";
 import { Button } from "../../ui/Button";
 import { Field } from "../../ui/Field";
+import {
+  NAME_MAX_CHARS,
+  PASSWORD_MAX_CHARS,
+  PASSWORD_MIN_CHARS,
+  validateSignup,
+} from "./accountRules";
 import { useSignupMutation } from "./authApi";
 import { selectToken } from "./authSlice";
 import { AuthLayout, FormError } from "./AuthLayout";
@@ -19,10 +25,18 @@ export default function SignupPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState(null);
+  const [fieldErrors, setFieldErrors] = useState({});
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError(null);
+    const errors = validateSignup({ name, email, password });
+    setFieldErrors(errors);
+    const firstInvalid = Object.keys(errors)[0];
+    if (firstInvalid) {
+      document.getElementById(`signup-${firstInvalid}`)?.focus();
+      return;
+    }
     try {
       await signup({ name, email, password }).unwrap();
     } catch (err) {
@@ -44,13 +58,14 @@ export default function SignupPage() {
       switchLabel="Sign in"
       switchTo={`/login${rawNext ? `?next=${encodeURIComponent(next)}` : ""}`}
     >
-      <form onSubmit={handleSubmit}>
+      <form noValidate onSubmit={handleSubmit}>
         <Field
           id="signup-name"
           label="Name"
           autoComplete="name"
-          maxLength={80}
+          maxLength={NAME_MAX_CHARS}
           required
+          error={fieldErrors.name}
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
@@ -60,6 +75,7 @@ export default function SignupPage() {
           type="email"
           autoComplete="email"
           required
+          error={fieldErrors.email}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
@@ -68,10 +84,10 @@ export default function SignupPage() {
           label="Password"
           type="password"
           autoComplete="new-password"
-          minLength={8}
-          maxLength={128}
+          maxLength={PASSWORD_MAX_CHARS}
           required
-          hint="At least 8 characters."
+          hint={`At least ${PASSWORD_MIN_CHARS} characters.`}
+          error={fieldErrors.password}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />

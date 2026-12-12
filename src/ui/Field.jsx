@@ -25,38 +25,49 @@ const Wrap = styled.div`
     outline-offset: 0;
     border-color: var(--color-focus);
   }
-  & input:user-invalid,
-  & textarea:user-invalid {
+  & [aria-invalid="true"] {
     border-color: var(--color-danger);
   }
   & small {
     color: var(--color-ink-muted);
     font-size: var(--text-sm);
   }
-  & input:user-invalid ~ small,
-  & textarea:user-invalid ~ small {
+  & small[data-error] {
     color: var(--color-danger);
+    font-weight: 600;
   }
 `;
 
 /**
- * Label above a control, with an optional hint under it that turns red once
- * the browser's constraint check fails. `as="textarea"` for multi-line input.
+ * Label above a control, with a hint under it. When `error` is set the control
+ * is marked invalid and the error replaces the hint. `as="textarea"` for
+ * multi-line input.
  */
 export function Field({
   id,
   label,
   hint,
+  error,
   as = "input",
   ...controlProps
 }) {
   const Control = as;
-  const hintId = hint ? `${id}-hint` : undefined;
+  const message = error || hint;
+  const messageId = message ? `${id}-message` : undefined;
   return (
     <Wrap>
       <label htmlFor={id}>{label}</label>
-      <Control id={id} aria-describedby={hintId} {...controlProps} />
-      {hint && <small id={hintId}>{hint}</small>}
+      <Control
+        id={id}
+        aria-describedby={messageId}
+        aria-invalid={error ? true : undefined}
+        {...controlProps}
+      />
+      {message && (
+        <small id={messageId} data-error={error ? "" : undefined}>
+          {message}
+        </small>
+      )}
     </Wrap>
   );
 }

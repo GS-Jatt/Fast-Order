@@ -70,7 +70,10 @@ export function MenuHero({ photos }) {
     <Panel aria-labelledby="menu-title">
       <div>
         <h1 id="menu-title">Hot food, ordered in a minute.</h1>
-        <p>Pizza, burgers, wraps, sides, drinks and desserts. Pay cash on delivery.</p>
+        <p>
+          Pizza, burgers, wraps, sides, drinks and desserts. Pay cash on
+          delivery. A portfolio demo: orders are real, nothing is cooked.
+        </p>
       </div>
       {photos.length > 0 && (
         <Plates aria-hidden="true">
