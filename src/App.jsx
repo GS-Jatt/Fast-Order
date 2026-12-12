@@ -1,66 +1,61 @@
 import { RouterProvider, createBrowserRouter } from "react-router-dom";
+import { Toaster } from "react-hot-toast";
 import Layout from "./ui/Layout";
+import NotFound from "./ui/NotFound";
 import MenuPage from "./features/menu/MenuPage";
 import ItemDetailPage from "./features/menu/ItemDetailPage";
 import CartPage from "./features/cart/CartPage";
-import Login from "./page/login";
-import { Toaster } from "react-hot-toast";
+import CheckoutPage from "./features/orders/CheckoutPage";
 import OrdersPage from "./features/orders/OrdersPage";
 import OrderPage from "./features/orders/OrderPage";
-import Signup from "./page/signup";
-import CheckoutPage from "./features/orders/CheckoutPage";
+import LoginPage from "./features/auth/LoginPage";
+import SignupPage from "./features/auth/SignupPage";
 import RequireAuth from "./features/auth/RequireAuth";
-import NotFound from "./ui/NotFound";
+
+// Created once: a router built inside App would be rebuilt on every render.
+const router = createBrowserRouter([
+  {
+    element: <Layout />,
+    children: [
+      // `billPanel` pins the bill beside these pages on wide screens.
+      { path: "/", element: <MenuPage />, handle: { billPanel: true } },
+      { path: "/menu/:id", element: <ItemDetailPage />, handle: { billPanel: true } },
+      { path: "/cart", element: <CartPage /> },
+      { path: "/login", element: <LoginPage /> },
+      { path: "/signup", element: <SignupPage /> },
+      {
+        path: "/checkout",
+        element: (
+          <RequireAuth>
+            <CheckoutPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: "/orders",
+        element: (
+          <RequireAuth>
+            <OrdersPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: "/orders/:id",
+        element: (
+          <RequireAuth>
+            <OrderPage />
+          </RequireAuth>
+        ),
+      },
+      { path: "*", element: <NotFound /> },
+    ],
+  },
+]);
 
 function App() {
-  const routes = createBrowserRouter([
-    {
-      element: <Layout />,
-      children: [
-        { path: "/", element: <MenuPage />, handle: { billPanel: true } },
-        { path: "/menu/:id", element: <ItemDetailPage />, handle: { billPanel: true } },
-        {
-          path: "/cart",
-          element: <CartPage />,
-        },
-        {
-          path: "/login",
-          element: <Login />,
-        },
-        { path: "/signup", element: <Signup /> },
-
-        {
-          path: "/checkout",
-          element: (
-            <RequireAuth>
-              <CheckoutPage />
-            </RequireAuth>
-          ),
-        },
-        {
-          path: "/orders",
-          element: (
-            <RequireAuth>
-              <OrdersPage />
-            </RequireAuth>
-          ),
-        },
-        {
-          path: "/orders/:id",
-          element: (
-            <RequireAuth>
-              <OrderPage />
-            </RequireAuth>
-          ),
-        },
-        { path: "*", element: <NotFound /> },
-      ],
-    },
-  ]);
-
   return (
     <>
-      <RouterProvider router={routes} />
+      <RouterProvider router={router} />
       <Toaster
         position="top-center"
         gutter={12}
