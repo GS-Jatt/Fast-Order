@@ -8,6 +8,7 @@ import { apiErrorMessage } from "../../app/api";
 import { BackLink } from "../../ui/BackLink";
 import { Button } from "../../ui/Button";
 import { Field } from "../../ui/Field";
+import { FormError } from "../../ui/FormError";
 import { formatPaise } from "../../utils/money";
 import { selectCurrentUser } from "../auth/authSlice";
 import { Bill } from "../cart/Bill";
@@ -44,12 +45,10 @@ const Form = styled.form`
   max-width: 36rem;
 `;
 
-const Error = styled.p`
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-sm);
-  background: var(--color-danger-soft);
-  color: var(--color-danger);
-  font-weight: 600;
+const DemoNote = styled.p`
+  margin-top: calc(-1 * var(--space-2));
+  margin-bottom: var(--space-4);
+  color: var(--color-ink-muted);
 `;
 
 const Summary = styled.div`
@@ -58,6 +57,12 @@ const Summary = styled.div`
     top: calc(var(--header-h) + var(--space-4));
   }
 `;
+
+// Filled in for demo accounts so a visitor can order in a few taps.
+const DEMO_DELIVERY = {
+  phone: "+91 90000 00000",
+  address: "12 Demo Street, Indiranagar, Bengaluru",
+};
 
 const FIELD_IDS = {
   deliveryName: "checkout-name",
@@ -72,8 +77,10 @@ export default function CheckoutPage() {
   const [placeOrder, { isLoading }] = usePlaceOrderMutation();
   const navigate = useNavigate();
   const [deliveryName, setDeliveryName] = useState(user?.name ?? "");
-  const [phone, setPhone] = useState("");
-  const [address, setAddress] = useState("");
+  const [phone, setPhone] = useState(user?.isDemo ? DEMO_DELIVERY.phone : "");
+  const [address, setAddress] = useState(
+    user?.isDemo ? DEMO_DELIVERY.address : "",
+  );
   const [note, setNote] = useState("");
   const [error, setError] = useState(null);
   const [fieldErrors, setFieldErrors] = useState({});
@@ -115,6 +122,9 @@ export default function CheckoutPage() {
       <Layout>
         <div>
           <h1>Where should we deliver?</h1>
+          {user?.isDemo && (
+            <DemoNote>Demo order: no need for real details.</DemoNote>
+          )}
           <Form noValidate onSubmit={handleSubmit}>
             <Field
               id="checkout-name"
@@ -161,7 +171,7 @@ export default function CheckoutPage() {
               value={note}
               onChange={(e) => setNote(e.target.value)}
             />
-            {error && <Error role="alert">{error}</Error>}
+            {error && <FormError role="alert">{error}</FormError>}
             <Button type="submit" $size="lg" $block disabled={isLoading}>
               {isLoading
                 ? "Placing order…"

@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import styled from "styled-components";
+import { DemoButtons } from "./DemoButtons";
 
 const Card = styled.section`
   display: grid;
@@ -41,15 +42,10 @@ const Switch = styled.p`
   }
 `;
 
-export const FormError = styled.p`
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-sm);
-  background: var(--color-danger-soft);
-  color: var(--color-danger);
-  font-weight: 600;
-`;
-
-/** Shared frame for sign-in and sign-up: title, why, the form, and a link to the other one. */
+/**
+ * Shared frame for sign-in and sign-up: title, why, the form, a link to the
+ * other one, and the demo buttons.
+ */
 export function AuthLayout({
   title,
   intro,
@@ -68,6 +64,7 @@ export function AuthLayout({
       <Switch>
         {switchText} <Link to={switchTo}>{switchLabel}</Link>
       </Switch>
+      <DemoButtons />
     </Card>
   );
 }

@@ -7,7 +7,8 @@ import { Field } from "../../ui/Field";
 import { validateLogin } from "./accountRules";
 import { useLoginMutation } from "./authApi";
 import { selectToken } from "./authSlice";
-import { AuthLayout, FormError } from "./AuthLayout";
+import { FormError } from "../../ui/FormError";
+import { AuthLayout } from "./AuthLayout";
 import { safeNextPath } from "./safeNextPath";
 
 export default function LoginPage() {

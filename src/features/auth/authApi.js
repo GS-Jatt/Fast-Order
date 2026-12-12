@@ -28,6 +28,15 @@ const authApi = api.injectEndpoints({
       }),
       onQueryStarted: storeCredentials,
     }),
+    /** A temporary demo account; `role` is "customer" or "staff". */
+    demoSignIn: build.mutation({
+      query: ({ role }) => ({
+        url: "/auth/demo",
+        method: "POST",
+        body: { role },
+      }),
+      onQueryStarted: storeCredentials,
+    }),
     me: build.query({
       query: () => "/auth/me",
       async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
@@ -42,4 +51,9 @@ const authApi = api.injectEndpoints({
   }),
 });
 
-export const { useLoginMutation, useSignupMutation, useMeQuery } = authApi;
+export const {
+  useLoginMutation,
+  useSignupMutation,
+  useDemoSignInMutation,
+  useMeQuery,
+} = authApi;

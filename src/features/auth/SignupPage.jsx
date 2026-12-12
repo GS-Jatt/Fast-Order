@@ -12,7 +12,8 @@ import {
 } from "./accountRules";
 import { useSignupMutation } from "./authApi";
 import { selectToken } from "./authSlice";
-import { AuthLayout, FormError } from "./AuthLayout";
+import { FormError } from "../../ui/FormError";
+import { AuthLayout } from "./AuthLayout";
 import { safeNextPath } from "./safeNextPath";
 
 export default function SignupPage() {
