@@ -8,6 +8,7 @@ import { StateMessage } from "../../ui/StateMessage";
 import { BackLink } from "../../ui/BackLink";
 import { formatPaise } from "../../utils/money";
 import { useGetCategoriesQuery, useGetMenuItemQuery } from "./menuApi";
+import { FavoriteButton } from "../favorites/FavoriteButton";
 import { QuantityStepper } from "./QuantityStepper";
 import { VegMark } from "./VegMark";
 
@@ -48,6 +49,13 @@ const Info = styled.div`
     font-size: var(--text-lg);
     color: var(--color-ink-muted);
   }
+`;
+
+const TitleRow = styled.div`
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
 `;
 
 const Ingredients = styled.ul`
@@ -141,10 +149,13 @@ export default function ItemDetailPage() {
       <Layout>
         <Photo src={item.imageUrl} alt={item.name} $soldOut={item.soldOut} width="800" height="600" />
         <Info>
-          <h1>
-            <VegMark isVeg={item.isVeg} size={20} />
-            {item.name}
-          </h1>
+          <TitleRow>
+            <h1>
+              <VegMark isVeg={item.isVeg} size={20} />
+              {item.name}
+            </h1>
+            <FavoriteButton item={item} />
+          </TitleRow>
           <p>{item.description}</p>
           {item.ingredients.length > 0 && (
             <section aria-label="Ingredients">

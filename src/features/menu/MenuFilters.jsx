@@ -1,5 +1,5 @@
 import styled from "styled-components";
-import { LuSearch, LuX } from "react-icons/lu";
+import { LuHeart, LuSearch, LuX } from "react-icons/lu";
 import { VegMark } from "./VegMark";
 
 const Bar = styled.div`
@@ -122,8 +122,18 @@ const CategoryGroup = styled.div`
   gap: var(--space-2);
 `;
 
-/** Search box, veg-only toggle and category chips; every value lives in the URL. */
-export function MenuFilters({ categories, filters, searchText, onSearchText, onChange }) {
+/**
+ * Search box, veg-only and favourites toggles, and category chips; every value
+ * lives in the URL. The favourites chip shows only when `showFavorites`.
+ */
+export function MenuFilters({
+  categories,
+  filters,
+  showFavorites,
+  searchText,
+  onSearchText,
+  onChange,
+}) {
   return (
     <Bar>
       <Row>
@@ -156,6 +166,15 @@ export function MenuFilters({ categories, filters, searchText, onSearchText, onC
         >
           <VegMark isVeg size={14} decorative /> Veg only
         </Chip>
+        {showFavorites && (
+          <Chip
+            type="button"
+            aria-pressed={filters.favoritesOnly}
+            onClick={() => onChange({ favoritesOnly: !filters.favoritesOnly })}
+          >
+            <LuHeart size={16} aria-hidden /> Favourites
+          </Chip>
+        )}
         <Divider aria-hidden="true" />
         <CategoryGroup role="group" aria-label="Categories">
           <Chip

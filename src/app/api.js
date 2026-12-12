@@ -29,7 +29,7 @@ async function baseQuery(args, store, extraOptions) {
 export const api = createApi({
   reducerPath: "api",
   baseQuery,
-  tagTypes: ["Cart", "Orders"],
+  tagTypes: ["Cart", "Orders", "Favorites"],
   endpoints: () => ({}),
 });
 

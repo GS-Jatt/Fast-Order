@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import styled from "styled-components";
-import { LuSearchX, LuWifiOff } from "react-icons/lu";
+import { LuHeart, LuSearchX, LuWifiOff } from "react-icons/lu";
 import { Button } from "../../ui/Button";
 import { Skeleton } from "../../ui/Skeleton";
 import { StateMessage } from "../../ui/StateMessage";
+import { useFavorites } from "../favorites/useFavorites";
 import { MenuCard } from "./MenuCard";
 import { MenuFilters } from "./MenuFilters";
 import { MenuHero } from "./MenuHero";
@@ -57,12 +58,13 @@ const SkeletonCard = styled.li`
   padding: var(--space-4) 0;
 `;
 
-/** Reads the menu filters from the URL: ?category=<id>&q=<text>&veg=1. */
+/** Reads the menu filters from the URL: ?category=<id>&q=<text>&veg=1&fav=1. */
 function readFilters(params) {
   return {
     category: Number(params.get("category")) || null,
     q: params.get("q")?.trim() ?? "",
     vegOnly: params.get("veg") === "1",
+    favoritesOnly: params.get("fav") === "1",
   };
 }
 
@@ -100,7 +102,11 @@ export default function MenuPage() {
     ...(filters.q && { q: filters.q }),
   });
   const allItemsQuery = useGetMenuQuery({});
-  const isLoading = menuQuery.isLoading || categoriesQuery.isLoading;
+  const favorites = useFavorites();
+  const isLoading =
+    menuQuery.isLoading ||
+    categoriesQuery.isLoading ||
+    (filters.favoritesOnly && favorites.isLoading);
   const isSlow = useSlowLoad(isLoading);
 
   useEffect(() => () => clearTimeout(searchTimer.current), []);
@@ -114,6 +120,8 @@ export default function MenuPage() {
         if ("category" in patch) set("category", patch.category);
         if ("q" in patch) set("q", patch.q.trim());
         if ("vegOnly" in patch) set("veg", patch.vegOnly ? "1" : null);
+        if ("favoritesOnly" in patch)
+          set("fav", patch.favoritesOnly ? "1" : null);
         return next;
       },
       { replace: true },
@@ -133,7 +141,13 @@ export default function MenuPage() {
   }
 
   const categories = categoriesQuery.data ?? [];
-  const items = (menuQuery.data ?? []).filter((item) => !filters.vegOnly || item.isVeg);
+  // Signed out, the favourites filter has nothing to match, so it is ignored.
+  const favoritesOnly = filters.favoritesOnly && favorites.isSignedIn;
+  const items = (menuQuery.data ?? []).filter(
+    (item) =>
+      (!filters.vegOnly || item.isVeg) &&
+      (!favoritesOnly || favorites.ids.has(item.id)),
+  );
   const heroPhotos = groupByCategory(categories, allItemsQuery.data ?? [])
     .slice(0, 3)
     .map((group) => group.items[0].imageUrl);
@@ -174,6 +188,24 @@ export default function MenuPage() {
         Check your connection. If the demo server was asleep, a second try usually works.
       </StateMessage>
     );
+  } else if (items.length === 0 && favoritesOnly && favorites.ids.size === 0) {
+    content = (
+      <StateMessage
+        icon={<LuHeart size={40} aria-hidden />}
+        title="No favourites yet"
+        action={
+          <Button
+            type="button"
+            $variant="ghost"
+            onClick={() => updateParams({ favoritesOnly: false })}
+          >
+            Show the whole menu
+          </Button>
+        }
+      >
+        Tap the heart on any dish to save it here.
+      </StateMessage>
+    );
   } else if (items.length === 0) {
     content = (
       <StateMessage
@@ -207,6 +239,7 @@ export default function MenuPage() {
       <MenuFilters
         categories={categories}
         filters={filters}
+        showFavorites={favorites.isSignedIn}
         searchText={searchText}
         onSearchText={handleSearchText}
         onChange={updateParams}

@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import styled from "styled-components";
 import { formatPaise } from "../../utils/money";
+import { FavoriteButton } from "../favorites/FavoriteButton";
 import { QuantityStepper } from "./QuantityStepper";
 import { VegMark } from "./VegMark";
 
@@ -56,7 +57,10 @@ const Photo = styled.div`
   }
 `;
 
+/* Phones already say "Sold out" on the photo's action, and the narrow photo
+   has no room beside the heart, so the tag is desktop only. */
 const SoldOutTag = styled.span`
+  display: none;
   position: absolute;
   top: var(--space-2);
   left: var(--space-2);
@@ -66,6 +70,18 @@ const SoldOutTag = styled.span`
   color: var(--color-bg);
   font-size: var(--text-xs);
   font-weight: 700;
+
+  @media (min-width: 720px) {
+    display: block;
+  }
+`;
+
+/* Above the stretched name link, so it takes its own taps. */
+const Favorite = styled(FavoriteButton)`
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  z-index: 1;
 `;
 
 /* On phones the stepper sits on the photo's bottom edge, as food apps do. */
@@ -159,6 +175,7 @@ export function MenuCard({ item }) {
       <Photo $soldOut={item.soldOut}>
         <img src={item.imageUrl} alt="" loading="lazy" width="400" height="300" />
         {item.soldOut && <SoldOutTag>Sold out</SoldOutTag>}
+        <Favorite item={item} />
         <PhoneAction>
           <QuantityStepper item={item} />
         </PhoneAction>
