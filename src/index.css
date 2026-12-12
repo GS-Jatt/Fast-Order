@@ -1,20 +1,178 @@
+/* Design tokens. Components read only these variables. src/features/theme
+   sets data-theme on <html> from the saved choice or the system setting. */
+:root {
+  color-scheme: light;
+
+  --color-bg: #fbf5ec;
+  --color-surface: #fffdf9;
+  --color-surface-sunk: #f3e9da;
+  --color-ink: #241a14;
+  --color-ink-muted: #6b5a4e;
+  --color-line: #e6d9c7;
+  --color-line-strong: #8f7d6b;
+
+  --color-shell: #c2301b;
+  --color-on-shell: #fff8f0;
+  --color-brand: #c2301b;
+  --color-brand-hover: #a32513;
+  --color-on-brand: #fff8f0;
+  --color-brand-soft: #fbe2d8;
+
+  --color-veg: #2e7d32;
+  --color-nonveg: #8c2a16;
+  --color-amber: #8a5a00;
+  --color-amber-soft: #fcefd2;
+  --color-ok: #2e7d32;
+  --color-ok-soft: #e1f1df;
+  --color-danger: #b3261e;
+  --color-danger-soft: #fbe0dd;
+  --color-focus: #241a14;
+
+  --shadow-1: 0 1px 2px rgb(74 38 14 / 0.06), 0 4px 14px rgb(74 38 14 / 0.07);
+  --shadow-2: 0 2px 6px rgb(74 38 14 / 0.08), 0 16px 36px rgb(74 38 14 / 0.12);
+
+  --font-sans: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-display: clamp(2rem, 1.35rem + 2.6vw, 3.25rem);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-pill: 999px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 140ms;
+  --dur-med: 260ms;
+
+  --header-h: 60px;
+  --tabbar-h: 64px;
+  --content-max: 78rem;
+  --panel-w: 23rem;
+  --wide: 1100px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-bg: #17120f;
+  --color-surface: #221b16;
+  --color-surface-sunk: #2c231d;
+  --color-ink: #f5ede2;
+  --color-ink-muted: #bfae9f;
+  --color-line: #3a2f27;
+  --color-line-strong: #85735f;
+
+  --color-shell: #7a2112;
+  --color-on-shell: #ffede4;
+  --color-brand: #ff6b4a;
+  --color-brand-hover: #ff8a6f;
+  --color-on-brand: #1b0f0a;
+  --color-brand-soft: #3d1d14;
+
+  --color-veg: #63bb6b;
+  --color-nonveg: #ec7b62;
+  --color-amber: #e8b04b;
+  --color-amber-soft: #3a2c12;
+  --color-ok: #63bb6b;
+  --color-ok-soft: #1c3020;
+  --color-danger: #ff8a80;
+  --color-danger-soft: #3d1a17;
+  --color-focus: #f5ede2;
+
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 14px rgb(0 0 0 / 0.25);
+  --shadow-2: 0 2px 6px rgb(0 0 0 / 0.35), 0 16px 36px rgb(0 0 0 / 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-med: 0ms;
+  }
+}
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scrollbar-color: var(--color-line-strong) var(--color-bg);
+}
+
 body {
-    /* background-color: #000; */
-    /* margin: 0px; */
-    font-family: Roboto Mono, monospace;
-    /* --main-color:#02343F; */
-    --main-color: #444341;
-    --bg-color:#eae7dc;
-    color: var(--main-color);
+  min-height: 100dvh;
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  font-optical-sizing: auto;
+  line-height: 1.5;
+  color: var(--color-ink);
+  background-color: var(--color-bg);
+  caret-color: var(--color-brand);
+  -webkit-font-smoothing: antialiased;
 }
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+h1,
+h2,
+h3 {
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
-/*  
-#F0EDCC
-#02343F
-#eae7dc*/
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+ul[role="list"],
+ol[role="list"] {
+  list-style: none;
+}
+
+::selection {
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

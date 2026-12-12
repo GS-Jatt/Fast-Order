@@ -68,11 +68,13 @@ function App() {
           success: { duration: 3000 },
           error: { duration: 5000 },
           style: {
-            fontSize: "16px",
-            maxWidth: "500px",
-            padding: "16px 24px",
-            backgroundColor: "#02343F",
-            color: " #F0EDCC",
+            fontSize: "var(--text-md)",
+            maxWidth: "30rem",
+            padding: "var(--space-3) var(--space-4)",
+            borderRadius: "var(--radius-md)",
+            background: "var(--color-ink)",
+            color: "var(--color-bg)",
+            boxShadow: "var(--shadow-2)",
           },
         }}
       />
