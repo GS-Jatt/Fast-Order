@@ -12,7 +12,12 @@ export const Button = styled.button`
   background-color: var(--main-color);
   color: var(--bg-color);
   font-weight: 900;
-  &:hover {
+  cursor: pointer;
+  &:hover:not(:disabled) {
     background-color: #3f3d3abc;
+  }
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
   }
 `;

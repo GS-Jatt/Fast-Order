@@ -1,12 +1,10 @@
-import { useState } from "react";
 import styled from "styled-components";
 import Loader from "../../ui/Loader";
 import { MenuItem } from "./MenuItem";
 import { SearchBar } from "../serach/searchBar";
 import { useSearchParams } from "react-router-dom";
 import { Empty } from "../../ui/Empty";
-import { useEffect } from "react";
-import { getMenu } from "../../services/apiMenu";
+import { useGetMenuQuery } from "./menuApi";
 
 export const List = styled.ul`
   padding: 10px;
@@ -15,32 +13,22 @@ export const List = styled.ul`
 `;
 
 export function Menu() {
-  const [data, setData] = useState(null);
   const [searchParams] = useSearchParams();
+  const search = searchParams.get("search")?.trim() || undefined;
+  const { data: items, isLoading, isError } = useGetMenuQuery({ q: search });
 
-  useEffect(() => {
-    getMenu().then((data) => setData(data));
-  }, [setData]);
-
-  if (!data) return <Loader />;
-  const search = searchParams.get("search");
-  const menuData2 = search
-    ? data.filter((item) =>
-        item.name.toLowerCase().startsWith(search.toLowerCase()),
-      )
-    : data;
+  if (isLoading) return <Loader />;
+  if (isError)
+    return <Empty>We couldn&apos;t load the menu. Please try again.</Empty>;
 
   return (
     <div>
       <SearchBar />
-      {!menuData2.length ? (
-        <Empty>
-          {" "}
-          No item found with name {searchParams.get("search")} in menu
-        </Empty>
+      {!items.length ? (
+        <Empty>Nothing on the menu matches &ldquo;{search}&rdquo;</Empty>
       ) : (
         <List>
-          {menuData2.map((item) => (
+          {items.map((item) => (
             <MenuItem item={item} key={item.id} />
           ))}
         </List>

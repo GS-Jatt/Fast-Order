@@ -1,8 +1,9 @@
-import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import styled from "styled-components";
 import { Empty } from "../ui/Empty";
 import OrderItem from "../features/orders/OrderItem";
+import Loader from "../ui/Loader";
+import { useGetOrdersQuery } from "../features/orders/ordersApi";
 
 const StyledOders = styled.div`
   padding: 10px;
@@ -17,17 +18,19 @@ export const StyledLink = styled(Link)`
 `;
 
 export default function Oders() {
-  const oders = useSelector((state) => state.cart.order);
+  const { data: orders, isLoading, isError } = useGetOrdersQuery();
+
+  if (isLoading) return <Loader />;
 
   return (
     <StyledOders>
       <StyledLink to={"/"}> &larr; Back to menu</StyledLink>
-      {!oders.length ? (
-        <Empty>Looks like you haven't placed an order yet</Empty>
+      {isError ? (
+        <Empty>We couldn&apos;t load your orders. Please try again.</Empty>
+      ) : !orders.length ? (
+        <Empty>Looks like you haven&apos;t placed an order yet</Empty>
       ) : (
-        oders
-          .toReversed()
-          .map((order) => <OrderItem key={order.orderId} order={order} />)
+        orders.map((order) => <OrderItem key={order.id} order={order} />)
       )}
     </StyledOders>
   );

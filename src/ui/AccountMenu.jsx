@@ -1,8 +1,10 @@
 import { useEffect, useRef } from "react";
+import { useDispatch } from "react-redux";
 import { RiFileList3Line } from "react-icons/ri";
 import { LuShoppingCart } from "react-icons/lu";
 import { Link } from "react-router-dom";
 import styled from "styled-components";
+import { signOut } from "../app/api";
 
 const Menu = styled.div`
   display: flex;
@@ -39,8 +41,9 @@ const Logout = styled.div`
     font-size: 14px;
   }
 `;
-export default function AccountMenu({ setIsOpen, user }) {
+export default function AccountMenu({ setIsOpen }) {
   const ref = useRef();
+  const dispatch = useDispatch();
 
   useEffect(() => {
     function handleClickOutside(e) {
@@ -62,7 +65,7 @@ export default function AccountMenu({ setIsOpen, user }) {
   }, [setIsOpen]);
 
   function handleSingout() {
-    localStorage.removeItem("user");
+    dispatch(signOut());
     setIsOpen((isopen) => !isopen);
   }
   return (
@@ -71,7 +74,7 @@ export default function AccountMenu({ setIsOpen, user }) {
         <LuShoppingCart /> Cart{" "}
       </MenuItem>
       <MenuItem to={"/orders"}>
-        <RiFileList3Line /> Oders{" "}
+        <RiFileList3Line /> Orders{" "}
       </MenuItem>
       <Logout onClick={handleSingout}>
         <h4>Sign out</h4>

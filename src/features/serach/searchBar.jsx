@@ -56,7 +56,7 @@ const StyledClear = styled(IoMdClose)`
 export function SearchBar() {
   const [searchParams, setSearchParams] = useSearchParams();
   const ref = useRef();
-  const [search, setSearch] = useState(searchParams.get("search"));
+  const [search, setSearch] = useState(searchParams.get("search") ?? "");
   function handleSubmit(e) {
     e.preventDefault();
 

@@ -1,9 +1,12 @@
 import styled from "styled-components";
 import { StyledLink } from "../../page/Oders";
 import { useParams } from "react-router-dom";
-import { useSelector } from "react-redux";
 import OrderDetailItem from "./OrderDetailItem";
 import { Empty } from "../../ui/Empty";
+import Loader from "../../ui/Loader";
+import { useGetOrderQuery } from "./ordersApi";
+import { ORDER_STATUS_LABELS } from "./orderStatus";
+import { formatPaise } from "../../utils/money";
 
 const StyledDetails = styled.div`
   padding: 15px;
@@ -34,38 +37,43 @@ const Totale = styled.div`
 
 export default function OrderDetails() {
   const { id } = useParams();
-  const order = useSelector((state) => state.cart.order).find(
-    (order) => order.orderId === +id,
-  );
+  const { data: order, isLoading, isError } = useGetOrderQuery(id);
+  const shortId = id.slice(0, 8).toUpperCase();
 
-  if (!order) {
+  if (isLoading) return <Loader />;
+  if (isError) {
     return (
       <StyledDetails>
-        <StyledLink to={-1}> &larr; Back to orders</StyledLink>
-        <h2>Order #{id} </h2>
-        <Empty className="">Not found</Empty>
+        <StyledLink to="/orders"> &larr; Back to orders</StyledLink>
+        <h2>Order #{shortId}</h2>
+        <Empty>Order not found</Empty>
       </StyledDetails>
     );
   }
+  const itemCount = order.items.reduce((sum, item) => sum + item.quantity, 0);
   return (
     <StyledDetails>
-      <StyledLink to={-1}> &larr; Back to orders</StyledLink>
+      <StyledLink to="/orders"> &larr; Back to orders</StyledLink>
       <div>
-        <h2>Order #{id} </h2>
+        <h2>Order #{shortId}</h2>
         <h4>
-          Status: <strong>{order.status}</strong>
+          Status:{" "}
+          <strong>{ORDER_STATUS_LABELS[order.status] ?? order.status}</strong>
         </h4>
       </div>
-      {order.oder.map((item) => (
-        <OrderDetailItem key={item.id} item={item} />
+      {order.items.map((item) => (
+        <OrderDetailItem key={item.menuItemId} item={item} />
       ))}
       <Totale>
-        <h3>{order.oder.reduce((acc, curr) => (acc += curr.quantity), 0)}</h3>
+        <h3>{itemCount}</h3>
         <h3>Total</h3>
-        <h3>
-          ₹{order.oder.reduce((acc, curr) => (acc += curr.totalPrice), 0)}
-        </h3>
+        <h3>{formatPaise(order.totalPaise)}</h3>
       </Totale>
+      <p>
+        Delivering to <strong>{order.deliveryName}</strong>, {order.address} (
+        {order.phone})
+      </p>
+      {order.note && <p>Note: {order.note}</p>}
     </StyledDetails>
   );
 }

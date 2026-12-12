@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { formatPaise } from "../../utils/money";
 
 const StyledDI = styled.div`
   padding: 14px 6px;
@@ -17,7 +18,7 @@ export default function OrderDetailItem({ item }) {
         <strong>{item.quantity}</strong> X {item.name}
       </h4>
       <h4>
-        <strong>₹{item.totalPrice}</strong>
+        <strong>{formatPaise(item.lineTotalPaise)}</strong>
       </h4>
     </StyledDI>
   );

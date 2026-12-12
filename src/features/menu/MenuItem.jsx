@@ -1,12 +1,7 @@
 import styled from "styled-components";
 import { Button } from "../../ui/Button";
-import { useDispatch, useSelector } from "react-redux";
-import {
-  addItem,
-  decQuantity,
-  deleteItem,
-  incQuantity,
-} from "../cart/CartSlice";
+import { MAX_QUANTITY, useCart } from "../cart/useCart";
+import { formatPaise } from "../../utils/money";
 
 export const ListItem = styled.li`
   list-style: none;
@@ -55,35 +50,13 @@ const Section = styled.section`
 `;
 
 export function MenuItem({ item }) {
-  const dispatch = useDispatch();
-  const cartItem = {
-    id: item.id,
-    name: item.name,
-    quantity: 1,
-    unitPrice: item.unitPrice,
-    totalPrice: item.unitPrice,
-  };
-
-  const currentQuantity = useSelector((state) => state.cart.cart).find(
-    (el) => el.id === item.id,
-  )?.quantity;
-  const inCart = currentQuantity ? true : false;
-
-  function handleDelete() {
-    dispatch(deleteItem(item.id));
-  }
-  function handleAdd() {
-    dispatch(addItem(cartItem));
-  }
-
-  function handleDec() {
-    if (currentQuantity === 1) return handleDelete();
-    dispatch(decQuantity(item.id));
-  }
+  const { quantityOf, setQuantity } = useCart();
+  const currentQuantity = quantityOf(item.id);
+  const inCart = currentQuantity > 0;
 
   return (
     <ListItem>
-      <img src={item.imageUrl} />
+      <img src={item.imageUrl} alt={item.name} loading="lazy" />
       <Section>
         <div>
           <h3>{item.name}</h3>
@@ -95,23 +68,36 @@ export function MenuItem({ item }) {
         </div>
 
         <Section2>
-          <span>₹{item.unitPrice}</span>
+          <span>{formatPaise(item.pricePaise)}</span>
           <div>
             {inCart && (
               <>
-                <Button onClick={handleDec}> &ndash;</Button>
+                <Button
+                  aria-label={`Remove one ${item.name}`}
+                  onClick={() => setQuantity(item.id, currentQuantity - 1)}
+                >
+                  &ndash;
+                </Button>
                 <span>{currentQuantity}</span>
-                <Button onClick={() => dispatch(incQuantity(item.id))}>
+                <Button
+                  aria-label={`Add one ${item.name}`}
+                  disabled={currentQuantity >= MAX_QUANTITY}
+                  onClick={() => setQuantity(item.id, currentQuantity + 1)}
+                >
                   +
                 </Button>
               </>
             )}
             {inCart ? (
-              <Button $px={16} onClick={handleDelete}>
+              <Button $px={16} onClick={() => setQuantity(item.id, 0)}>
                 Delete
               </Button>
+            ) : item.soldOut ? (
+              <Button $px={16} disabled>
+                Sold out
+              </Button>
             ) : (
-              <Button $px={16} onClick={handleAdd}>
+              <Button $px={16} onClick={() => setQuantity(item.id, 1)}>
                 Add to Cart
               </Button>
             )}

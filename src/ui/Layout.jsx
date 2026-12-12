@@ -1,12 +1,9 @@
 import Navbar from "./Navbar";
 import { Outlet } from "react-router-dom";
 import { styled } from "styled-components";
-import { useDispatch } from "react-redux";
-import { useEffect } from "react";
-import { getUser } from "../services/login";
-import { getCart } from "../services/cart";
-import { setCart, setOrder } from "../features/cart/CartSlice";
-import { getOrder } from "../services/order";
+import { useSelector } from "react-redux";
+import { selectToken } from "../features/auth/authSlice";
+import { useMeQuery } from "../features/auth/authApi";
 
 const StyledLayout = styled.div`
   display: grid;
@@ -32,22 +29,9 @@ const Content = styled.div`
 `;
 
 export default function Layout() {
-  const dispach = useDispatch();
-
-  useEffect(() => {
-    function setcart(data) {
-      dispach(setCart(data));
-    }
-    function setorder(data) {
-      data && data.length > 0 && dispach(setOrder(data));
-    }
-
-    const user = getUser();
-    if (user) {
-      getCart(setcart);
-      getOrder(setorder);
-    }
-  }, [dispach]);
+  const token = useSelector(selectToken);
+  // Confirms the saved token is still valid; a 401 signs the user out.
+  useMeQuery(undefined, { skip: !token });
 
   return (
     <StyledLayout id="layout">

@@ -1,8 +1,11 @@
 import { useState } from "react";
 import styled from "styled-components";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { signup } from "../services/signup";
-import { useEffect } from "react";
+import { useSelector } from "react-redux";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
+import { useSignupMutation } from "../features/auth/authApi";
+import { selectToken } from "../features/auth/authSlice";
+import { safeNextPath } from "../features/auth/safeNextPath";
+import { apiErrorMessage } from "../app/api";
 
 const StyledDiv = styled.div`
   width: 100%;
@@ -58,61 +61,75 @@ const Input = styled.input`
 `;
 
 export default function Signup() {
-  const [searchParam] = useSearchParams();
+  const [searchParams] = useSearchParams();
+  const rawNext = searchParams.get("next");
+  const next = safeNextPath(rawNext);
+  const token = useSelector(selectToken);
+  const [signup, { isLoading }] = useSignupMutation();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const navigate = useNavigate();
   const [password, setPassword] = useState("");
   const [error, setError] = useState(null);
+
   async function handleSubmit(e) {
     e.preventDefault();
-    error && setError(null);
-    // const user = { name: name, password: password };
-    const { data, error: err } = await signup(email, password, name);
-    data && localStorage.setItem("user", JSON.stringify(data));
-    err == null && navigate("/");
-    err && setError(err);
+    setError(null);
+    try {
+      await signup({ name, email, password }).unwrap();
+    } catch (err) {
+      setError(apiErrorMessage(err));
+    }
   }
 
-  useEffect(() => {
-    if (localStorage.getItem("user")) {
-      navigate("/", { replace: true });
-    }
-  }, [navigate]);
+  if (token) return <Navigate to={next} replace />;
+
   return (
     <StyledDiv>
       <LoginDiv>
-        {searchParam.get("Login") && <h2>To place your order,Please login</h2>}
+        {rawNext && <h2>Create an account to place your order</h2>}
         <form onSubmit={handleSubmit}>
-          <label>User Name</label>
+          <label htmlFor="signup-name">Name</label>
           <Input
+            id="signup-name"
             type="text"
+            autoComplete="name"
+            maxLength={80}
             value={name}
             required
             onChange={(e) => setName(e.target.value)}
           />
-          <label>Email</label>
+          <label htmlFor="signup-email">Email</label>
           <Input
+            id="signup-email"
             type="email"
+            autoComplete="email"
             value={email}
             required
             onChange={(e) => setEmail(e.target.value)}
           />
-          <label>Password</label>
+          <label htmlFor="signup-password">Password</label>
           <Input
+            id="signup-password"
             type="password"
+            autoComplete="new-password"
+            minLength={8}
+            maxLength={128}
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-          {error && <span>{error}</span>}
-          <button type="submit">Create account</button>
+          {error && <span role="alert">{error}</span>}
+          <button type="submit" disabled={isLoading}>
+            {isLoading ? "Creating account…" : "Create account"}
+          </button>
         </form>
       </LoginDiv>
       <StyledSignup>
         <span>or</span>
         <h5>
-          <Link to={"/login"}> login</Link>
+          <Link to={`/login${rawNext ? `?next=${encodeURIComponent(next)}` : ""}`}>
+            login
+          </Link>
         </h5>
       </StyledSignup>
     </StyledDiv>

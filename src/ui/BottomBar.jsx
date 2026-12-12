@@ -1,8 +1,9 @@
-import { NavLink, useParams } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import styled from "styled-components";
 
-import { useSelector } from "react-redux";
 import { createPortal } from "react-dom";
+import { useCart } from "../features/cart/useCart";
+import { formatPaise } from "../utils/money";
 
 const Nav = styled.nav`
   grid-row: 3;
@@ -46,10 +47,7 @@ const NavItem = styled.li`
 `;
 
 export default function Sidebar() {
-  const pa = useParams();
-  const cart = useSelector((state) => state.cart.cart);
-  const numItem = cart.reduce((acc, cur) => (acc += cur.quantity), 0);
-  const totalPrice = cart.reduce((acc, cur) => (acc += cur.totalPrice), 0);
+  const { cart, itemCount: numItem } = useCart();
 
   if (!numItem) return "";
   return createPortal(
@@ -58,7 +56,7 @@ export default function Sidebar() {
         <NavItem>
           <p>
             {numItem} {numItem > 1 ? "items" : "Item"}{" "}
-            <span> ₹{totalPrice}</span>
+            <span> {formatPaise(cart.totalPaise)}</span>
           </p>
         </NavItem>
       </ul>

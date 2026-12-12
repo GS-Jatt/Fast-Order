@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { useSelector } from "react-redux";
 import { FaRegUserCircle } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import styled from "styled-components";
 import AccountMenu from "./AccountMenu";
+import { selectCurrentUser } from "../features/auth/authSlice";
 
 const User = styled.div`
   display: flex;
@@ -19,7 +21,7 @@ const User = styled.div`
 export default function UserIcon() {
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
-  const user = JSON.parse(localStorage.getItem("user"));
+  const user = useSelector(selectCurrentUser);
 
   function handleLogout() {
     !user && navigate("/login");
@@ -32,7 +34,7 @@ export default function UserIcon() {
 
         <FaRegUserCircle className="icon" />
       </User>
-      {isOpen && <AccountMenu setIsOpen={setIsOpen} user={user} />}
+      {isOpen && <AccountMenu setIsOpen={setIsOpen} />}
     </>
   );
 }

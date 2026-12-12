@@ -1,12 +1,11 @@
 import { useState } from "react";
 import styled from "styled-components";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { login } from "../services/login";
-import { getCart } from "../services/cart";
-import { getOrder } from "../services/order";
-import { useDispatch } from "react-redux";
-import { setCart, setOrder } from "../features/cart/CartSlice";
-import { useEffect } from "react";
+import { useSelector } from "react-redux";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
+import { useLoginMutation } from "../features/auth/authApi";
+import { selectToken } from "../features/auth/authSlice";
+import { safeNextPath } from "../features/auth/safeNextPath";
+import { apiErrorMessage } from "../app/api";
 
 const StyledDiv = styled.div`
   width: 100%;
@@ -62,67 +61,65 @@ const Input = styled.input`
 `;
 
 export default function Login() {
-  const [searchParam] = useSearchParams();
-  const [name, setName] = useState("test@user.com");
-  const navigate = useNavigate();
-  const dispach = useDispatch();
-  const [password, setPassword] = useState("testuser");
+  const [searchParams] = useSearchParams();
+  const rawNext = searchParams.get("next");
+  const next = safeNextPath(rawNext);
+  const token = useSelector(selectToken);
+  const [login, { isLoading }] = useLoginMutation();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState(null);
+
   async function handleSubmit(e) {
     e.preventDefault();
-    error && setError(null);
-    // const user = { name: name, password: password };
-    const { data, error: err } = await login(name, password);
-    data && localStorage.setItem("user", JSON.stringify(data));
-    err == null && navigate(-1);
-    err && setError("incorrect email or password");
-    if (!searchParam.get("Login") && data) {
-      function setcart(data) {
-        dispach(setCart(data));
-      }
-      function setorder(data) {
-        data && data.length > 0 && dispach(setOrder(data));
-      }
-
-      getCart(setcart);
-      getOrder(setorder);
+    setError(null);
+    try {
+      await login({ email, password }).unwrap();
+    } catch (err) {
+      setError(apiErrorMessage(err));
     }
   }
 
-  useEffect(() => {
-    if (localStorage.getItem("user")) {
-      navigate("/", { replace: true });
-    }
-  }, [navigate]);
+  // Signing in stores the token, which re-renders this page into a redirect.
+  if (token) return <Navigate to={next} replace />;
+
   return (
     <StyledDiv>
       <LoginDiv>
-        {searchParam.get("Login") && <h2>To place your order,Please login</h2>}
+        {rawNext && <h2>Log in to place your order</h2>}
         <form onSubmit={handleSubmit}>
-          <label>Email</label>
+          <label htmlFor="login-email">Email</label>
           <Input
+            id="login-email"
             type="email"
-            value={name}
+            autoComplete="email"
+            value={email}
             required
-            onChange={(e) => setName(e.target.value)}
+            onChange={(e) => setEmail(e.target.value)}
           />
 
-          <label>Password</label>
+          <label htmlFor="login-password">Password</label>
           <Input
+            id="login-password"
             type="password"
+            autoComplete="current-password"
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-          {error && <span>{error}</span>}
-          <button type="submit">Login</button>
+          {error && <span role="alert">{error}</span>}
+          <button type="submit" disabled={isLoading}>
+            {isLoading ? "Logging in…" : "Login"}
+          </button>
         </form>
       </LoginDiv>
       <StyledSignup>
         <span>or</span>
         <h5>
           {" "}
-          <Link to={"/signup"}> Signup</Link>
+          <Link to={`/signup${rawNext ? `?next=${encodeURIComponent(next)}` : ""}`}>
+            Signup
+          </Link>
         </h5>
       </StyledSignup>
     </StyledDiv>

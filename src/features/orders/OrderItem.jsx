@@ -1,6 +1,9 @@
 import styled from "styled-components";
 import { Button } from "../../ui/Button";
 import { Link } from "react-router-dom";
+import { format, isToday } from "date-fns";
+import { formatPaise } from "../../utils/money";
+import { ORDER_STATUS_LABELS } from "./orderStatus";
 
 const StyledOrderItem = styled.div`
   padding: 10px 10px;
@@ -34,42 +37,25 @@ const Meddle = styled.div`
 `;
 
 export default function OrderItem({ order }) {
-  const totalItem = order.oder.reduce((acc, cur) => (acc += cur.quantity), 0);
-  const totalPrice = order.oder.reduce(
-    (acc, cur) => (acc += cur.totalPrice),
-    0,
-  );
-  const monthsArray = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-  ];
-  const month = monthsArray[order.date.month];
+  const placedAt = new Date(order.createdAt);
 
   return (
     <StyledOrderItem>
       <Left>
-        <h3>{totalItem} Items</h3>
-        <h3>₹{totalPrice}</h3>
+        <h3>
+          {order.itemCount} {order.itemCount === 1 ? "Item" : "Items"}
+        </h3>
+        <h3>{formatPaise(order.totalPaise)}</h3>
       </Left>
       <Meddle>
         <h4>
-          {order.date.day === new Date().getDate()
-            ? "Today"
-            : `${order.date.day},${month.slice(0, 3)}`}
+          {isToday(placedAt)
+            ? `Today, ${format(placedAt, "h:mm a")}`
+            : format(placedAt, "d MMM yyyy, h:mm a")}
         </h4>
-        <h4>{order.status}</h4>
+        <h4>{ORDER_STATUS_LABELS[order.status] ?? order.status}</h4>
       </Meddle>
-      <Link to={`${order.orderId}`}>
+      <Link to={`/orders/${order.id}`}>
         <Button style={{ width: "100%" }}>Details</Button>
       </Link>
     </StyledOrderItem>
