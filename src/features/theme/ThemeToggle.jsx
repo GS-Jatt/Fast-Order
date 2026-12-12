@@ -16,7 +16,7 @@ const Toggle = styled.button`
   transition: background-color var(--dur-fast) var(--ease-out);
 
   &:hover {
-    background: rgb(255 255 255 / 0.14);
+    background: var(--color-shell-hover);
   }
   &:focus-visible {
     outline-color: currentColor;

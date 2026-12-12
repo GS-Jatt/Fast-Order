@@ -25,7 +25,7 @@ const Trigger = styled.button`
 
   &:hover,
   &[aria-expanded="true"] {
-    background: rgb(255 255 255 / 0.14);
+    background: var(--color-shell-hover);
   }
   &:focus-visible {
     outline-color: currentColor;

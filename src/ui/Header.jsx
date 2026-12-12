@@ -52,7 +52,7 @@ export const HeaderLink = styled(NavLink)`
 
   &:hover,
   &.active {
-    background: rgb(255 255 255 / 0.14);
+    background: var(--color-shell-hover);
   }
   &:focus-visible {
     outline-color: currentColor;

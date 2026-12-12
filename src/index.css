@@ -13,6 +13,8 @@
 
   --color-shell: #c2301b;
   --color-on-shell: #fff8f0;
+  /* Hover wash on the shell; the same in both themes. */
+  --color-shell-hover: rgb(255 255 255 / 0.14);
   --color-brand: #c2301b;
   --color-brand-hover: #a32513;
   --color-on-brand: #fff8f0;
