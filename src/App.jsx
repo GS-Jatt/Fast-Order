@@ -5,8 +5,8 @@ import ItemDetailPage from "./features/menu/ItemDetailPage";
 import CartPage from "./features/cart/CartPage";
 import Login from "./page/login";
 import { Toaster } from "react-hot-toast";
-import Oders from "./page/Oders";
-import OrderDetails from "./features/orders/OrderDetails";
+import OrdersPage from "./features/orders/OrdersPage";
+import OrderPage from "./features/orders/OrderPage";
 import Signup from "./page/signup";
 import CheckoutPage from "./features/orders/CheckoutPage";
 import RequireAuth from "./features/auth/RequireAuth";
@@ -41,7 +41,7 @@ function App() {
           path: "/orders",
           element: (
             <RequireAuth>
-              <Oders />
+              <OrdersPage />
             </RequireAuth>
           ),
         },
@@ -49,7 +49,7 @@ function App() {
           path: "/orders/:id",
           element: (
             <RequireAuth>
-              <OrderDetails />
+              <OrderPage />
             </RequireAuth>
           ),
         },

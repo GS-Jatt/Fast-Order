@@ -1,0 +1,229 @@
+import { useParams } from "react-router-dom";
+import styled from "styled-components";
+import { LuArrowLeft, LuCircleSlash, LuWifiOff } from "react-icons/lu";
+import { BackLink } from "../../ui/BackLink";
+import { Button } from "../../ui/Button";
+import NotFound from "../../ui/NotFound";
+import {
+  Receipt,
+  ReceiptHead,
+  ReceiptNote,
+  ReceiptTotal,
+} from "../../ui/Receipt";
+import { Skeleton } from "../../ui/Skeleton";
+import { StateMessage } from "../../ui/StateMessage";
+import { formatPaise } from "../../utils/money";
+import { formatPlacedAt, shortOrderId } from "./orderFormat";
+import { useGetOrderQuery } from "./ordersApi";
+import { StatusBadge } from "./StatusBadge";
+import { StatusTimeline } from "./StatusTimeline";
+
+const Title = styled.header`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-5);
+
+  & h1 {
+    font-size: var(--text-2xl);
+    font-weight: 800;
+  }
+  & p {
+    flex-basis: 100%;
+    color: var(--color-ink-muted);
+  }
+`;
+
+const Layout = styled.div`
+  display: grid;
+  gap: var(--space-6);
+
+  @media (min-width: 900px) {
+    grid-template-columns: minmax(0, 1fr) var(--panel-w);
+    align-items: start;
+  }
+`;
+
+const Card = styled.section`
+  padding: var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-1);
+
+  & h2 {
+    margin-bottom: var(--space-4);
+    font-size: var(--text-lg);
+    font-weight: 750;
+  }
+  & + & {
+    margin-top: var(--space-4);
+  }
+`;
+
+const Cancelled = styled.p`
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-danger);
+  font-weight: 650;
+`;
+
+const Delivery = styled.dl`
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2) var(--space-4);
+
+  & dt {
+    color: var(--color-ink-muted);
+  }
+  & dd {
+    overflow-wrap: anywhere;
+  }
+`;
+
+const Lines = styled.ul`
+  list-style: none;
+
+  & li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) 0;
+    border-bottom: 1px dashed var(--color-line);
+  }
+  & small {
+    display: block;
+    color: var(--color-ink-muted);
+    font-size: var(--text-sm);
+  }
+  & strong {
+    font-weight: 700;
+  }
+`;
+
+function Back() {
+  return (
+    <BackLink to="/orders">
+      <LuArrowLeft size={18} aria-hidden /> Orders
+    </BackLink>
+  );
+}
+
+export default function OrderPage() {
+  const { id } = useParams();
+  const {
+    data: order,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useGetOrderQuery(id);
+
+  if (isLoading) {
+    return (
+      <>
+        <Back />
+        <Skeleton $w="14rem" $h="2rem" />
+        <Layout style={{ marginTop: "var(--space-5)" }} aria-hidden="true">
+          <Skeleton $h="12rem" $radius="var(--radius-md)" />
+          <Skeleton $h="16rem" $radius="var(--radius-md)" />
+        </Layout>
+      </>
+    );
+  }
+  // Someone else's order is a 404 too; a malformed id is a 400.
+  if (error?.status === 404 || error?.status === 400) {
+    return <NotFound title="We couldn't find that order" />;
+  }
+  if (isError) {
+    return (
+      <>
+        <Back />
+        <StateMessage
+          alert
+          icon={<LuWifiOff size={40} aria-hidden />}
+          title="We couldn't load this order"
+          action={
+            <Button type="button" onClick={refetch}>
+              Try again
+            </Button>
+          }
+        >
+          Check your connection and try again.
+        </StateMessage>
+      </>
+    );
+  }
+
+  const itemCount = order.items.reduce((sum, item) => sum + item.quantity, 0);
+
+  return (
+    <>
+      <Back />
+      <Title>
+        <h1>Order #{shortOrderId(order.id)}</h1>
+        <StatusBadge status={order.status} />
+        <p>Placed {formatPlacedAt(order.createdAt)}</p>
+      </Title>
+      <Layout>
+        <div>
+          <Card aria-labelledby="progress-title">
+            <h2 id="progress-title">Progress</h2>
+            {order.status === "cancelled" ? (
+              <Cancelled>
+                <LuCircleSlash size={20} aria-hidden /> This order was cancelled
+                by the restaurant.
+              </Cancelled>
+            ) : (
+              <StatusTimeline status={order.status} />
+            )}
+          </Card>
+          <Card aria-labelledby="delivery-title">
+            <h2 id="delivery-title">Delivery</h2>
+            <Delivery>
+              <dt>Name</dt>
+              <dd>{order.deliveryName}</dd>
+              <dt>Phone</dt>
+              <dd>{order.phone}</dd>
+              <dt>Address</dt>
+              <dd>{order.address}</dd>
+              {order.note && (
+                <>
+                  <dt>Note</dt>
+                  <dd>{order.note}</dd>
+                </>
+              )}
+            </Delivery>
+          </Card>
+        </div>
+        <Receipt label="Order items">
+          <ReceiptHead>
+            <h2>Items</h2>
+            <span>
+              {itemCount} {itemCount === 1 ? "item" : "items"}
+            </span>
+          </ReceiptHead>
+          <Lines>
+            {order.items.map((item) => (
+              <li key={item.menuItemId}>
+                <span>
+                  {item.name}
+                  <small>
+                    {item.quantity} × {formatPaise(item.unitPricePaise)}
+                  </small>
+                </span>
+                <strong>{formatPaise(item.lineTotalPaise)}</strong>
+              </li>
+            ))}
+          </Lines>
+          <ReceiptTotal>
+            <span>Total</span>
+            <strong>{formatPaise(order.totalPaise)}</strong>
+          </ReceiptTotal>
+          <ReceiptNote>Cash on delivery.</ReceiptNote>
+        </Receipt>
+      </Layout>
+    </>
+  );
+}
