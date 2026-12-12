@@ -13,6 +13,8 @@ import SignupPage from "./features/auth/SignupPage";
 import RequireAuth from "./features/auth/RequireAuth";
 import RequireStaff from "./features/auth/RequireStaff";
 import KitchenPage from "./features/kitchen/KitchenPage";
+import MenuEditorPage from "./features/kitchen/MenuEditorPage";
+import MenuItemFormPage from "./features/kitchen/MenuItemFormPage";
 
 // Created once: a router built inside App would be rebuilt on every render.
 const router = createBrowserRouter([
@@ -54,6 +56,30 @@ const router = createBrowserRouter([
         element: (
           <RequireStaff>
             <KitchenPage />
+          </RequireStaff>
+        ),
+      },
+      {
+        path: "/kitchen/menu",
+        element: (
+          <RequireStaff>
+            <MenuEditorPage />
+          </RequireStaff>
+        ),
+      },
+      {
+        path: "/kitchen/menu/new",
+        element: (
+          <RequireStaff>
+            <MenuItemFormPage />
+          </RequireStaff>
+        ),
+      },
+      {
+        path: "/kitchen/menu/:id",
+        element: (
+          <RequireStaff>
+            <MenuItemFormPage />
           </RequireStaff>
         ),
       },

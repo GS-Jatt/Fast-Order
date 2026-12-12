@@ -2,13 +2,15 @@ import styled from "styled-components";
 
 const Wrap = styled.div`
   display: grid;
+  align-content: start;
   gap: var(--space-1);
 
   & label {
     font-weight: 650;
   }
   & input,
-  & textarea {
+  & textarea,
+  & select {
     width: 100%;
     min-height: 48px;
     padding: var(--space-3) var(--space-4);
@@ -21,7 +23,8 @@ const Wrap = styled.div`
     resize: vertical;
   }
   & input:focus-visible,
-  & textarea:focus-visible {
+  & textarea:focus-visible,
+  & select:focus-visible {
     outline-offset: 0;
     border-color: var(--color-focus);
   }
@@ -41,7 +44,7 @@ const Wrap = styled.div`
 /**
  * Label above a control, with a hint under it. When `error` is set the control
  * is marked invalid and the error replaces the hint. `as="textarea"` for
- * multi-line input.
+ * multi-line input, `as="select"` with `<option>` children for a choice.
  */
 export function Field({
   id,

@@ -9,13 +9,13 @@ import { selectCurrentUser } from "../auth/authSlice";
 import { nextStatus } from "../orders/orderStatus";
 import { useGetKitchenOrdersQuery } from "./kitchenApi";
 import { BOARD_COLUMNS, columnTitle } from "./kitchenActions";
+import { KitchenNav } from "./KitchenNav";
 import { KitchenOrderCard } from "./KitchenOrderCard";
 import { useKitchenEvents } from "./useKitchenEvents";
 
 const DONE = "done";
 
 const Head = styled.header`
-  margin-bottom: var(--space-5);
 
   & h1 {
     font-size: var(--text-2xl);
@@ -23,6 +23,7 @@ const Head = styled.header`
   }
   & p {
     max-width: 40rem;
+    margin-top: var(--space-2);
     color: var(--color-ink-muted);
   }
 `;
@@ -167,15 +168,18 @@ export default function KitchenPage() {
   useKitchenEvents();
 
   const head = (
-    <Head>
-      <h1>Kitchen</h1>
-      {user?.isDemo && (
-        <p>
-          Demo kitchen: you see orders from demo accounts only. Place one as a
-          demo customer in another window to watch it arrive.
-        </p>
-      )}
-    </Head>
+    <>
+      <Head>
+        <h1>Kitchen</h1>
+        {user?.isDemo && (
+          <p>
+            Demo kitchen: you see orders from demo accounts only. Place one as
+            a demo customer in another window to watch it arrive.
+          </p>
+        )}
+      </Head>
+      <KitchenNav />
+    </>
   );
 
   if (isLoading) {
