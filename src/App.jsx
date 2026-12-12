@@ -1,6 +1,7 @@
 import { RouterProvider, createBrowserRouter } from "react-router-dom";
 import Layout from "./ui/Layout";
-import Home from "./page/Home";
+import MenuPage from "./features/menu/MenuPage";
+import ItemDetailPage from "./features/menu/ItemDetailPage";
 import { Cart } from "./page/Cart";
 import Login from "./page/login";
 import { Toaster } from "react-hot-toast";
@@ -16,10 +17,8 @@ function App() {
     {
       element: <Layout />,
       children: [
-        {
-          path: "/",
-          element: <Home />,
-        },
+        { path: "/", element: <MenuPage /> },
+        { path: "/menu/:id", element: <ItemDetailPage /> },
         {
           path: "/cart",
           element: <Cart />,

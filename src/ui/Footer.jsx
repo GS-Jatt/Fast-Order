@@ -5,7 +5,7 @@ const API_SOURCE_URL = "https://github.com/GS-Jatt/fast_food_server";
 
 const Foot = styled.footer`
   margin-top: var(--space-7);
-  padding: var(--space-5) 0 calc(var(--tabbar-h) + var(--space-7));
+  padding: var(--space-5) 0 calc(var(--tabbar-h) + 8rem);
   border-top: 1px solid var(--color-line);
   color: var(--color-ink-muted);
   font-size: var(--text-sm);

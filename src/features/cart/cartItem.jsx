@@ -1,10 +1,12 @@
 import styled from "styled-components";
-import { ListItem } from "../menu/MenuItem";
 import { Button } from "../../ui/Button";
 import { MAX_QUANTITY, useCart } from "./useCart";
 import { formatPaise } from "../../utils/money";
 
-const CartIte = styled(ListItem)`
+const CartIte = styled.li`
+  list-style: none;
+  display: flex;
+  padding: 10px 0;
   justify-content: space-between;
   align-items: center;
   h3 {

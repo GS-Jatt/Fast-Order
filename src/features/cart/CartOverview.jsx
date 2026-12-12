@@ -1,5 +1,4 @@
 import styled, { css } from "styled-components";
-import { List } from "../menu/Menu";
 import CartItem from "./cartItem";
 import { Button } from "../../ui/Button";
 import { StateMessage as Empty } from "../../ui/StateMessage";
@@ -8,6 +7,10 @@ import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { useCart } from "./useCart";
 import { formatPaise } from "../../utils/money";
+
+const List = styled.ul`
+  padding: 10px;
+`;
 
 const BigButton = styled(Button)`
   padding: 17px 20px;
