@@ -99,6 +99,9 @@ export default function Header() {
             Menu
           </HeaderLink>
           <HeaderLink to="/orders">Orders</HeaderLink>
+          {user?.role === "staff" && (
+            <HeaderLink to="/kitchen">Kitchen</HeaderLink>
+          )}
         </DesktopNav>
         <Actions>
           <DesktopOnly>

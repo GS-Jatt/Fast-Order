@@ -11,16 +11,17 @@ import {
   validateSignup,
 } from "./accountRules";
 import { useSignupMutation } from "./authApi";
-import { selectToken } from "./authSlice";
+import { selectCurrentUser, selectToken } from "./authSlice";
 import { FormError } from "../../ui/FormError";
 import { AuthLayout } from "./AuthLayout";
-import { safeNextPath } from "./safeNextPath";
+import { homePathFor, safeNextPath } from "./safeNextPath";
 
 export default function SignupPage() {
   const [searchParams] = useSearchParams();
   const rawNext = searchParams.get("next");
-  const next = safeNextPath(rawNext);
   const token = useSelector(selectToken);
+  const user = useSelector(selectCurrentUser);
+  const next = safeNextPath(rawNext, homePathFor(user));
   const [signup, { isLoading }] = useSignupMutation();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");

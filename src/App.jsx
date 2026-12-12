@@ -11,6 +11,8 @@ import OrderPage from "./features/orders/OrderPage";
 import LoginPage from "./features/auth/LoginPage";
 import SignupPage from "./features/auth/SignupPage";
 import RequireAuth from "./features/auth/RequireAuth";
+import RequireStaff from "./features/auth/RequireStaff";
+import KitchenPage from "./features/kitchen/KitchenPage";
 
 // Created once: a router built inside App would be rebuilt on every render.
 const router = createBrowserRouter([
@@ -45,6 +47,14 @@ const router = createBrowserRouter([
           <RequireAuth>
             <OrderPage />
           </RequireAuth>
+        ),
+      },
+      {
+        path: "/kitchen",
+        element: (
+          <RequireStaff>
+            <KitchenPage />
+          </RequireStaff>
         ),
       },
       { path: "*", element: <NotFound /> },

@@ -6,16 +6,17 @@ import { Button } from "../../ui/Button";
 import { Field } from "../../ui/Field";
 import { validateLogin } from "./accountRules";
 import { useLoginMutation } from "./authApi";
-import { selectToken } from "./authSlice";
+import { selectCurrentUser, selectToken } from "./authSlice";
 import { FormError } from "../../ui/FormError";
 import { AuthLayout } from "./AuthLayout";
-import { safeNextPath } from "./safeNextPath";
+import { homePathFor, safeNextPath } from "./safeNextPath";
 
 export default function LoginPage() {
   const [searchParams] = useSearchParams();
   const rawNext = searchParams.get("next");
-  const next = safeNextPath(rawNext);
   const token = useSelector(selectToken);
+  const user = useSelector(selectCurrentUser);
+  const next = safeNextPath(rawNext, homePathFor(user));
   const [login, { isLoading }] = useLoginMutation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

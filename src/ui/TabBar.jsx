@@ -1,6 +1,8 @@
 import { NavLink, useLocation } from "react-router-dom";
 import styled from "styled-components";
-import { LuScrollText, LuUtensils, LuClock } from "react-icons/lu";
+import { useSelector } from "react-redux";
+import { LuChefHat, LuScrollText, LuUtensils, LuClock } from "react-icons/lu";
+import { selectCurrentUser } from "../features/auth/authSlice";
 import { useCart } from "../features/cart/useCart";
 import { formatPaise } from "../utils/money";
 
@@ -19,7 +21,7 @@ const Dock = styled.div`
 
 const Tabs = styled.nav`
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(${(p) => p.$count}, 1fr);
   height: var(--tabbar-h);
 `;
 
@@ -94,6 +96,7 @@ export default function TabBar() {
   const { cart, itemCount } = useCart();
   const { pathname } = useLocation();
   const showSummary = itemCount > 0 && !NO_SUMMARY.includes(pathname);
+  const isStaff = useSelector(selectCurrentUser)?.role === "staff";
 
   return (
     <Dock>
@@ -104,7 +107,7 @@ export default function TabBar() {
           <strong>{formatPaise(cart.totalPaise)}</strong>
         </Summary>
       )}
-      <Tabs aria-label="Main">
+      <Tabs aria-label="Main" $count={isStaff ? 4 : 3}>
         <Tab to="/" end>
           <LuUtensils size={22} aria-hidden />
           Menu
@@ -113,6 +116,12 @@ export default function TabBar() {
           <LuClock size={22} aria-hidden />
           Orders
         </Tab>
+        {isStaff && (
+          <Tab to="/kitchen">
+            <LuChefHat size={22} aria-hidden />
+            Kitchen
+          </Tab>
+        )}
         <Tab to="/cart" aria-label={`Bill, ${itemCount} items`}>
           <LuScrollText size={22} aria-hidden />
           Bill

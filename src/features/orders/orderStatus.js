@@ -19,3 +19,17 @@ export const ORDER_STEPS = [
 export function statusLabel(status) {
   return ORDER_STATUS_LABELS[status] ?? status;
 }
+
+/** The step after `status`, or null once delivered or cancelled. The server enforces the same rule. */
+export function nextStatus(status) {
+  const index = ORDER_STEPS.indexOf(status);
+  return index >= 0 && index < ORDER_STEPS.length - 1
+    ? ORDER_STEPS[index + 1]
+    : null;
+}
+
+/** Staff can cancel an order until it leaves the kitchen. Mirrors the server. */
+export function canCancel(status) {
+  const index = ORDER_STEPS.indexOf(status);
+  return index >= 0 && index < ORDER_STEPS.indexOf("out_for_delivery");
+}
