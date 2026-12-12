@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { LuInfo, LuPlus, LuWifiOff } from "react-icons/lu";
 import { apiErrorMessage } from "../../app/api";
 import { Button } from "../../ui/Button";
+import { useConfirmFocus } from "../../ui/useConfirmFocus";
 import { Skeleton } from "../../ui/Skeleton";
 import { StateMessage } from "../../ui/StateMessage";
 import { formatPaise } from "../../utils/money";
@@ -194,6 +195,7 @@ function DishRow({ item }) {
   const [update, { isLoading: isSaving }] = useUpdateMenuItemMutation();
   const [archive, { isLoading: isRemoving }] = useArchiveMenuItemMutation();
   const [confirming, setConfirming] = useState(false);
+  const { keepRef, triggerRef } = useConfirmFocus(confirming);
   const busy = isSaving || isRemoving;
 
   async function toggleSoldOut() {
@@ -233,6 +235,7 @@ function DishRow({ item }) {
               $variant="ghost"
               $size="sm"
               disabled={busy}
+              ref={keepRef}
               onClick={() => setConfirming(false)}
             >
               Keep it
@@ -271,6 +274,7 @@ function DishRow({ item }) {
               $variant="quiet"
               $size="sm"
               disabled={busy}
+              ref={triggerRef}
               onClick={() => setConfirming(true)}
               aria-label={`Remove ${item.name}`}
             >

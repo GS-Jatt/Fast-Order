@@ -4,6 +4,7 @@ import toast from "react-hot-toast";
 import { LuMessageSquare } from "react-icons/lu";
 import { apiErrorMessage } from "../../app/api";
 import { Button } from "../../ui/Button";
+import { useConfirmFocus } from "../../ui/useConfirmFocus";
 import { formatPaise } from "../../utils/money";
 import { formatPlacedAt, shortOrderId } from "../orders/orderFormat";
 import { canCancel, nextStatus, statusLabel } from "../orders/orderStatus";
@@ -122,6 +123,7 @@ const DangerButton = styled(Button)`
 export function KitchenOrderCard({ order }) {
   const [update, { isLoading }] = useUpdateOrderStatusMutation();
   const [confirming, setConfirming] = useState(false);
+  const { keepRef, triggerRef } = useConfirmFocus(confirming);
   const next = nextStatus(order.status);
   const short = shortOrderId(order.id);
 
@@ -178,6 +180,7 @@ export function KitchenOrderCard({ order }) {
               $variant="ghost"
               $size="sm"
               disabled={isLoading}
+              ref={keepRef}
               onClick={() => setConfirming(false)}
             >
               Keep it
@@ -199,6 +202,7 @@ export function KitchenOrderCard({ order }) {
                 $variant="quiet"
                 $size="sm"
                 disabled={isLoading}
+                ref={triggerRef}
                 onClick={() => setConfirming(true)}
               >
                 Cancel order

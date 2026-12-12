@@ -14,14 +14,14 @@ import { useSignupMutation } from "./authApi";
 import { selectCurrentUser, selectToken } from "./authSlice";
 import { FormError } from "../../ui/FormError";
 import { AuthLayout } from "./AuthLayout";
-import { homePathFor, safeNextPath } from "./safeNextPath";
+import { landingPathFor } from "./safeNextPath";
 
 export default function SignupPage() {
   const [searchParams] = useSearchParams();
   const rawNext = searchParams.get("next");
   const token = useSelector(selectToken);
   const user = useSelector(selectCurrentUser);
-  const next = safeNextPath(rawNext, homePathFor(user));
+  const next = landingPathFor(user, rawNext);
   const [signup, { isLoading }] = useSignupMutation();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");

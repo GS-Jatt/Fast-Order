@@ -13,6 +13,17 @@ export function safeNextPath(next, fallback = "/") {
   return isLocal ? next : fallback;
 }
 
+/**
+ * Where to go after signing in. Staff skip the shopping pages a customer
+ * link asked for (the menu, the bill, checkout) and land on the kitchen;
+ * they still follow a link to a kitchen page or an order.
+ */
+export function landingPathFor(user, next) {
+  const path = safeNextPath(next, homePathFor(user));
+  const staffPage = path.startsWith("/kitchen") || path.startsWith("/orders/");
+  return user?.role === "staff" && !staffPage ? "/kitchen" : path;
+}
+
 export function loginPathFor(location) {
   return `/login?next=${encodeURIComponent(location.pathname + location.search)}`;
 }
