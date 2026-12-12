@@ -15,6 +15,7 @@ import { StateMessage } from "../../ui/StateMessage";
 import { formatPaise } from "../../utils/money";
 import { formatPlacedAt, shortOrderId } from "./orderFormat";
 import { useGetOrderQuery } from "./ordersApi";
+import { ReorderButton } from "./ReorderButton";
 import { StatusBadge } from "./StatusBadge";
 import { StatusTimeline } from "./StatusTimeline";
 
@@ -31,7 +32,18 @@ const Title = styled.header`
   }
   & p {
     flex-basis: 100%;
+    order: 1;
     color: var(--color-ink-muted);
+  }
+`;
+
+/* Ends the title row on wide screens; on phones it wraps under the date. */
+const Again = styled(ReorderButton)`
+  order: 2;
+
+  @media (min-width: 720px) {
+    order: 0;
+    margin-left: auto;
   }
 `;
 
@@ -164,6 +176,7 @@ export default function OrderPage() {
       <Title>
         <h1>Order #{shortOrderId(order.id)}</h1>
         <StatusBadge status={order.status} />
+        <Again orderId={order.id} />
         <p>Placed {formatPlacedAt(order.createdAt)}</p>
       </Title>
       <Layout>

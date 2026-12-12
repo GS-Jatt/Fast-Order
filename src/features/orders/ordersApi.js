@@ -26,8 +26,30 @@ const ordersApi = api.injectEndpoints({
         }
       },
     }),
+    /**
+     * Adds a past order's dishes to the bill. Returns `{ cart, added, skipped }`;
+     * the saved bill replaces the cached one.
+     */
+    reorder: build.mutation({
+      query: (id) => ({
+        url: `/orders/${encodeURIComponent(id)}/reorder`,
+        method: "POST",
+      }),
+      async onQueryStarted(_id, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(cartApi.util.upsertQueryData("getCart", undefined, data.cart));
+        } catch {
+          // The reorder button shows the error.
+        }
+      },
+    }),
   }),
 });
 
-export const { useGetOrdersQuery, useGetOrderQuery, usePlaceOrderMutation } =
-  ordersApi;
+export const {
+  useGetOrdersQuery,
+  useGetOrderQuery,
+  usePlaceOrderMutation,
+  useReorderMutation,
+} = ordersApi;
