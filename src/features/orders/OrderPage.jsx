@@ -15,6 +15,7 @@ import { StateMessage } from "../../ui/StateMessage";
 import { formatPaise } from "../../utils/money";
 import { formatPlacedAt, shortOrderId } from "./orderFormat";
 import { useGetOrderQuery } from "./ordersApi";
+import { useOrderEvents } from "./useOrderEvents";
 import { ReorderButton } from "./ReorderButton";
 import { StatusBadge } from "./StatusBadge";
 import { StatusTimeline } from "./StatusTimeline";
@@ -131,6 +132,7 @@ export default function OrderPage() {
     error,
     refetch,
   } = useGetOrderQuery(id);
+  const announcement = useOrderEvents(id);
 
   if (isLoading) {
     return (
@@ -173,6 +175,9 @@ export default function OrderPage() {
   return (
     <>
       <Back />
+      <p className="visually-hidden" aria-live="polite">
+        {announcement}
+      </p>
       <Title>
         <h1>Order #{shortOrderId(order.id)}</h1>
         <StatusBadge status={order.status} />

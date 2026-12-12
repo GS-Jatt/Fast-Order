@@ -10,9 +10,8 @@ import { nextStatus } from "../orders/orderStatus";
 import { useGetKitchenOrdersQuery } from "./kitchenApi";
 import { BOARD_COLUMNS, columnTitle } from "./kitchenActions";
 import { KitchenOrderCard } from "./KitchenOrderCard";
+import { useKitchenEvents } from "./useKitchenEvents";
 
-/** Until live updates arrive, the board checks for new orders this often. */
-const REFRESH_MS = 15_000;
 const DONE = "done";
 
 const Head = styled.header`
@@ -164,7 +163,8 @@ export default function KitchenPage() {
     isLoading,
     isError,
     refetch,
-  } = useGetKitchenOrdersQuery(undefined, { pollingInterval: REFRESH_MS });
+  } = useGetKitchenOrdersQuery();
+  useKitchenEvents();
 
   const head = (
     <Head>

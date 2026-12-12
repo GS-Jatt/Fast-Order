@@ -5,7 +5,8 @@ const serverUrl = import.meta.env.VITE_SERVER_URL;
 if (!serverUrl) {
   throw new Error("VITE_SERVER_URL is not set; see .env.example");
 }
-const API_URL = `${serverUrl.replace(/\/+$/, "")}/api/v1`;
+/** Base of every API route, e.g. `https://host/api/v1`. */
+export const API_URL = `${serverUrl.replace(/\/+$/, "")}/api/v1`;
 
 const rawBaseQuery = fetchBaseQuery({
   baseUrl: API_URL,
