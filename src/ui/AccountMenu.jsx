@@ -1,84 +1,157 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useDispatch } from "react-redux";
-import { RiFileList3Line } from "react-icons/ri";
-import { LuShoppingCart } from "react-icons/lu";
 import { Link } from "react-router-dom";
 import styled from "styled-components";
+import { LuClock, LuLogOut, LuUser } from "react-icons/lu";
 import { signOut } from "../app/api";
 
-const Menu = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  position: fixed;
-  right: 25px;
-  top: 60px;
-  width: 150px;
-  padding: 15px 25px;
-  border-radius: 8px;
-  padding-right: 0;
-  box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.2);
-  background-color: var(--bg-color);
-  /* color: #02343f; */
+const Wrap = styled.div`
+  position: relative;
 `;
-const MenuItem = styled(Link)`
-  text-decoration: none;
-  padding: 7px 0;
-  cursor: pointer;
-  color: #02343f;
+
+const Trigger = styled.button`
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  max-width: 12rem;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: inherit;
   font-weight: 600;
-`;
-
-const Logout = styled.div`
-  margin-top: 15px;
-  padding: 15px 0;
   cursor: pointer;
 
-  margin-right: 20px;
-  border-top: 1px solid #02343f73;
-
-  & h4 {
-    font-size: 14px;
+  &:hover,
+  &[aria-expanded="true"] {
+    background: rgb(255 255 255 / 0.14);
+  }
+  &:focus-visible {
+    outline-color: currentColor;
+  }
+  & span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* Phones keep the name for screen readers only, so the header fits at 320px. */
+  @media (max-width: 479px) {
+    & span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      clip: rect(0 0 0 0);
+    }
   }
 `;
-export default function AccountMenu({ setIsOpen }) {
-  const ref = useRef();
+
+const Panel = styled.div`
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  min-width: 13rem;
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-2);
+`;
+
+const Who = styled.p`
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  border-bottom: 1px solid var(--color-line);
+  margin-bottom: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
+  overflow-wrap: anywhere;
+
+  & strong {
+    display: block;
+    color: var(--color-ink);
+    font-size: var(--text-md);
+  }
+`;
+
+const itemStyles = `
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-surface-sunk);
+  }
+`;
+const ItemLink = styled(Link)`
+  ${itemStyles}
+`;
+const ItemButton = styled.button`
+  ${itemStyles}
+`;
+
+export default function AccountMenu({ user }) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef(null);
+  const triggerRef = useRef(null);
+  const panelId = useId();
   const dispatch = useDispatch();
 
   useEffect(() => {
-    function handleClickOutside(e) {
-      if (
-        e.target !== ref.current &&
-        e.target.closest("#usericon") !== document.getElementById("usericon")
-      ) {
-        setIsOpen((isopen) => !isopen);
+    if (!open) return;
+    function closeOnOutside(e) {
+      if (!wrapRef.current.contains(e.target)) setOpen(false);
+    }
+    function closeOnEscape(e) {
+      if (e.key === "Escape") {
+        setOpen(false);
+        triggerRef.current.focus();
       }
     }
-    document
-      .querySelector("body")
-      .addEventListener("click", handleClickOutside);
+    document.addEventListener("pointerdown", closeOnOutside);
+    document.addEventListener("keydown", closeOnEscape);
     return () => {
-      document
-        .querySelector("body")
-        .removeEventListener("click", handleClickOutside);
+      document.removeEventListener("pointerdown", closeOnOutside);
+      document.removeEventListener("keydown", closeOnEscape);
     };
-  }, [setIsOpen]);
+  }, [open]);
 
-  function handleSingout() {
-    dispatch(signOut());
-    setIsOpen((isopen) => !isopen);
-  }
   return (
-    <Menu ref={ref}>
-      <MenuItem to={"/cart"}>
-        <LuShoppingCart /> Cart{" "}
-      </MenuItem>
-      <MenuItem to={"/orders"}>
-        <RiFileList3Line /> Orders{" "}
-      </MenuItem>
-      <Logout onClick={handleSingout}>
-        <h4>Sign out</h4>
-      </Logout>
-    </Menu>
+    <Wrap ref={wrapRef}>
+      <Trigger
+        ref={triggerRef}
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((isOpen) => !isOpen)}
+      >
+        <LuUser size={20} aria-hidden />
+        <span>{user.name}</span>
+      </Trigger>
+      {open && (
+        <Panel id={panelId}>
+          <Who>
+            <strong>{user.name}</strong>
+            {user.email}
+          </Who>
+          <ItemLink to="/orders" onClick={() => setOpen(false)}>
+            <LuClock size={18} aria-hidden /> Your orders
+          </ItemLink>
+          <ItemButton type="button" onClick={() => dispatch(signOut())}>
+            <LuLogOut size={18} aria-hidden /> Sign out
+          </ItemButton>
+        </Panel>
+      )}
+    </Wrap>
   );
 }

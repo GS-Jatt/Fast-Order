@@ -9,6 +9,7 @@ import OrderDetails from "./features/orders/OrderDetails";
 import Signup from "./page/signup";
 import Checkout from "./page/Checkout";
 import RequireAuth from "./features/auth/RequireAuth";
+import NotFound from "./ui/NotFound";
 
 function App() {
   const routes = createBrowserRouter([
@@ -53,6 +54,7 @@ function App() {
             </RequireAuth>
           ),
         },
+        { path: "*", element: <NotFound /> },
       ],
     },
   ]);

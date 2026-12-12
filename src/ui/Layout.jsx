@@ -1,31 +1,18 @@
-import Navbar from "./Navbar";
 import { Outlet } from "react-router-dom";
-import { styled } from "styled-components";
 import { useSelector } from "react-redux";
+import styled from "styled-components";
+import Header from "./Header";
+import TabBar from "./TabBar";
+import Footer from "./Footer";
 import { selectToken } from "../features/auth/authSlice";
 import { useMeQuery } from "../features/auth/authApi";
 
-const StyledLayout = styled.div`
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  /* grid-template-columns: 1fr; */
-  height: 100vh;
-
-  /* width: 100%; */
-  background-color: var(--bg-color);
-`;
-
-const Content = styled.div`
-  grid-row: 2;
-  overflow-y: scroll;
-
-  & main {
-    max-width: 49rem;
-    margin: 0px auto;
-    margin-bottom: 50px;
-    border-radius: 16px;
-    /* background-color: #f0edcc; */
-  }
+const Main = styled.main`
+  flex: 1;
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-4) var(--gutter) 0;
 `;
 
 export default function Layout() {
@@ -34,13 +21,13 @@ export default function Layout() {
   useMeQuery(undefined, { skip: !token });
 
   return (
-    <StyledLayout id="layout">
-      <Navbar />
-      <Content>
-        <main>
-          <Outlet />
-        </main>
-      </Content>
-    </StyledLayout>
+    <>
+      <Header />
+      <Main id="main">
+        <Outlet />
+      </Main>
+      <Footer />
+      <TabBar />
+    </>
   );
 }

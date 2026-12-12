@@ -1,9 +1,9 @@
 import styled from "styled-components";
-import Loader from "../../ui/Loader";
+import { Skeleton as Loader } from "../../ui/Skeleton";
 import { MenuItem } from "./MenuItem";
 import { SearchBar } from "../serach/searchBar";
 import { useSearchParams } from "react-router-dom";
-import { Empty } from "../../ui/Empty";
+import { StateMessage as Empty } from "../../ui/StateMessage";
 import { useGetMenuQuery } from "./menuApi";
 
 export const List = styled.ul`

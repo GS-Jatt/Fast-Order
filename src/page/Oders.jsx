@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
 import styled from "styled-components";
-import { Empty } from "../ui/Empty";
+import { StateMessage as Empty } from "../ui/StateMessage";
 import OrderItem from "../features/orders/OrderItem";
-import Loader from "../ui/Loader";
+import { Skeleton as Loader } from "../ui/Skeleton";
 import { useGetOrdersQuery } from "../features/orders/ordersApi";
 
 const StyledOders = styled.div`

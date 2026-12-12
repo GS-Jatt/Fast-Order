@@ -2,7 +2,7 @@ import styled, { css } from "styled-components";
 import { List } from "../menu/Menu";
 import CartItem from "./cartItem";
 import { Button } from "../../ui/Button";
-import { Empty } from "../../ui/Empty";
+import { StateMessage as Empty } from "../../ui/StateMessage";
 
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";

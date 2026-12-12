@@ -59,6 +59,7 @@
   --header-h: 60px;
   --tabbar-h: 64px;
   --content-max: 78rem;
+  --gutter: var(--space-4);
   --panel-w: 23rem;
   --wide: 1100px;
 }
@@ -95,6 +96,12 @@
   --shadow-2: 0 2px 6px rgb(0 0 0 / 0.35), 0 16px 36px rgb(0 0 0 / 0.4);
 }
 
+@media (min-width: 720px) {
+  :root {
+    --gutter: var(--space-5);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     --dur-fast: 0ms;
@@ -113,6 +120,12 @@
 html {
   -webkit-text-size-adjust: 100%;
   scrollbar-color: var(--color-line-strong) var(--color-bg);
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
 }
 
 body {
