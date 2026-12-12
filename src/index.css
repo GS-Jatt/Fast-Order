@@ -30,6 +30,7 @@
 
   --shadow-1: 0 1px 2px rgb(74 38 14 / 0.06), 0 4px 14px rgb(74 38 14 / 0.07);
   --shadow-2: 0 2px 6px rgb(74 38 14 / 0.08), 0 16px 36px rgb(74 38 14 / 0.12);
+  --shadow-paper: drop-shadow(0 6px 14px rgb(74 38 14 / 0.12));
 
   --font-sans: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --text-xs: 0.8125rem;
@@ -94,6 +95,7 @@
 
   --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 14px rgb(0 0 0 / 0.25);
   --shadow-2: 0 2px 6px rgb(0 0 0 / 0.35), 0 16px 36px rgb(0 0 0 / 0.4);
+  --shadow-paper: drop-shadow(0 6px 14px rgb(0 0 0 / 0.45));
 }
 
 @media (min-width: 720px) {

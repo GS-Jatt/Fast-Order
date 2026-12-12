@@ -11,7 +11,7 @@ const EMPTY_CART = { items: [], totalPaise: 0 };
 /** The signed-in user's server cart plus helpers that send the whole new cart. */
 export function useCart() {
   const token = useSelector(selectToken);
-  const { data: cart = EMPTY_CART } = useGetCartQuery(undefined, {
+  const { data: cart = EMPTY_CART, isLoading } = useGetCartQuery(undefined, {
     skip: !token,
   });
   const [updateCart] = useUpdateCartMutation();
@@ -45,5 +45,6 @@ export function useCart() {
     updateCart([]);
   }
 
-  return { cart, itemCount, quantityOf, setQuantity, clear };
+  // isLoading: signed in but the first cart response has not arrived yet.
+  return { cart, itemCount, isLoading, quantityOf, setQuantity, clear };
 }

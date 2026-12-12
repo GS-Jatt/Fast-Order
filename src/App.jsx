@@ -2,13 +2,13 @@ import { RouterProvider, createBrowserRouter } from "react-router-dom";
 import Layout from "./ui/Layout";
 import MenuPage from "./features/menu/MenuPage";
 import ItemDetailPage from "./features/menu/ItemDetailPage";
-import { Cart } from "./page/Cart";
+import CartPage from "./features/cart/CartPage";
 import Login from "./page/login";
 import { Toaster } from "react-hot-toast";
 import Oders from "./page/Oders";
 import OrderDetails from "./features/orders/OrderDetails";
 import Signup from "./page/signup";
-import Checkout from "./page/Checkout";
+import CheckoutPage from "./features/orders/CheckoutPage";
 import RequireAuth from "./features/auth/RequireAuth";
 import NotFound from "./ui/NotFound";
 
@@ -17,11 +17,11 @@ function App() {
     {
       element: <Layout />,
       children: [
-        { path: "/", element: <MenuPage /> },
-        { path: "/menu/:id", element: <ItemDetailPage /> },
+        { path: "/", element: <MenuPage />, handle: { billPanel: true } },
+        { path: "/menu/:id", element: <ItemDetailPage />, handle: { billPanel: true } },
         {
           path: "/cart",
-          element: <Cart />,
+          element: <CartPage />,
         },
         {
           path: "/login",
@@ -33,7 +33,7 @@ function App() {
           path: "/checkout",
           element: (
             <RequireAuth>
-              <Checkout />
+              <CheckoutPage />
             </RequireAuth>
           ),
         },

@@ -14,6 +14,21 @@ const big = css`
   }
 `;
 
+/* For bill lines, where the red pill would compete with the checkout button. */
+const quiet = css`
+  min-height: 40px;
+  background: var(--color-surface-sunk);
+  color: var(--color-ink);
+  box-shadow: none;
+
+  & button {
+    width: 40px;
+  }
+  & button:hover:not(:disabled) {
+    background: var(--color-line);
+  }
+`;
+
 const Pill = styled.div`
   display: inline-flex;
   align-items: center;
@@ -52,13 +67,19 @@ const Pill = styled.div`
     text-align: center;
   }
   ${(p) => p.$size === "lg" && big}
+  ${(p) => p.$quiet && quiet}
 `;
 
 /**
  * Add button that turns into − n + once the item is on the bill.
  * Going below 1 removes the line. Sold-out items cannot be added.
  */
-export function QuantityStepper({ item, size = "md", addLabel = "Add" }) {
+export function QuantityStepper({
+  item,
+  size = "md",
+  addLabel = "Add",
+  quiet = false,
+}) {
   const { quantityOf, setQuantity } = useCart();
   const quantity = quantityOf(item.id);
 
@@ -69,7 +90,9 @@ export function QuantityStepper({ item, size = "md", addLabel = "Add" }) {
         $size={size}
         disabled={item.soldOut}
         onClick={() => setQuantity(item.id, 1)}
-        aria-label={item.soldOut ? `${item.name} is sold out` : `${addLabel} ${item.name}`}
+        aria-label={
+          item.soldOut ? `${item.name} is sold out` : `${addLabel} ${item.name}`
+        }
       >
         {item.soldOut ? (
           "Sold out"
@@ -83,10 +106,17 @@ export function QuantityStepper({ item, size = "md", addLabel = "Add" }) {
   }
 
   return (
-    <Pill $size={size} role="group" aria-label={`${item.name} quantity`}>
+    <Pill
+      $size={size}
+      $quiet={quiet}
+      role="group"
+      aria-label={`${item.name} quantity`}
+    >
       <button
         type="button"
-        aria-label={quantity === 1 ? `Remove ${item.name}` : `One less ${item.name}`}
+        aria-label={
+          quantity === 1 ? `Remove ${item.name}` : `One less ${item.name}`
+        }
         onClick={() => setQuantity(item.id, quantity - 1)}
       >
         <LuMinus size={18} aria-hidden />

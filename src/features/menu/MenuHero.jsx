@@ -27,7 +27,7 @@ const Panel = styled.section`
   }
   @media (min-width: 720px) {
     & h1 {
-      font-size: var(--text-display);
+      font-size: clamp(2rem, 1rem + 2vw, 2.75rem);
     }
     & p {
       font-size: var(--text-lg);
