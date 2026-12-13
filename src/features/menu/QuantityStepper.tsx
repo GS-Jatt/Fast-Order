@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import styled, { css } from "styled-components";
 import { LuMinus, LuPlus } from "react-icons/lu";
 import { Button } from "../../ui/Button";
@@ -93,14 +94,33 @@ export function QuantityStepper({
 }: QuantityStepperProps) {
   const { quantityOf, setQuantity } = useCart();
   const quantity = quantityOf(item.id);
+  const onBill = quantity > 0;
+  const addRef = useRef<HTMLButtonElement>(null);
+  const moreRef = useRef<HTMLButtonElement>(null);
+  // Set when this stepper's own Add or Remove starts the swap. The pressed
+  // button unmounts, so focus would fall to the page; hand it to the
+  // replacement instead, but never on a swap the user did not cause here.
+  const handOffFocus = useRef(false);
 
-  if (quantity === 0) {
+  useEffect(() => {
+    if (!handOffFocus.current) return;
+    handOffFocus.current = false;
+    (onBill ? moreRef : addRef).current?.focus();
+  }, [onBill]);
+
+  function change(next: number) {
+    handOffFocus.current = (quantity === 0) !== (next === 0);
+    setQuantity(item.id, next);
+  }
+
+  if (!onBill) {
     return (
       <Button
+        ref={addRef}
         type="button"
         $size={size}
         disabled={item.soldOut}
-        onClick={() => setQuantity(item.id, 1)}
+        onClick={() => change(1)}
         aria-label={
           item.soldOut ? `${item.name} is sold out` : `${addLabel} ${item.name}`
         }
@@ -128,16 +148,17 @@ export function QuantityStepper({
         aria-label={
           quantity === 1 ? `Remove ${item.name}` : `One less ${item.name}`
         }
-        onClick={() => setQuantity(item.id, quantity - 1)}
+        onClick={() => change(quantity - 1)}
       >
         <LuMinus size={18} aria-hidden />
       </button>
       <output aria-live="polite">{quantity}</output>
       <button
+        ref={moreRef}
         type="button"
         aria-label={`One more ${item.name}`}
         disabled={quantity >= MAX_QUANTITY || item.soldOut}
-        onClick={() => setQuantity(item.id, quantity + 1)}
+        onClick={() => change(quantity + 1)}
       >
         <LuPlus size={18} aria-hidden />
       </button>
