@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import styled from "styled-components";
 
 const Box = styled.div`
@@ -27,7 +28,22 @@ const Box = styled.div`
  * Empty, error and not-found states: an optional icon, a title, an
  * explanation and an optional action. `role="alert"` when it reports a failure.
  */
-export function StateMessage({ icon, title, children, action, alert = false }) {
+interface StateMessageProps {
+  icon?: ReactNode;
+  title: string;
+  children?: ReactNode;
+  action?: ReactNode;
+  /** Announce it as a failure (`role="alert"`). */
+  alert?: boolean;
+}
+
+export function StateMessage({
+  icon,
+  title,
+  children,
+  action,
+  alert = false,
+}: StateMessageProps) {
   return (
     <Box role={alert ? "alert" : undefined}>
       {icon}

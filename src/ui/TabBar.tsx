@@ -19,7 +19,7 @@ const Dock = styled.div`
   }
 `;
 
-const Tabs = styled.nav`
+const Tabs = styled.nav<{ $count: number }>`
   display: grid;
   grid-template-columns: repeat(${(p) => p.$count}, 1fr);
   height: var(--tabbar-h);

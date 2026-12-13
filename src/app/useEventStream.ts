@@ -4,17 +4,28 @@ import { selectToken } from "../features/auth/authSlice";
 import { API_URL } from "./api";
 
 /** Every event the API streams; callers ignore the ones they don't need. */
-const EVENT_NAMES = ["order_placed", "status_changed"];
+const EVENT_NAMES = ["order_placed", "status_changed"] as const;
+export type EventName = (typeof EVENT_NAMES)[number];
+
+export interface EventStreamHandlers {
+  /** `data` is the event's JSON, unchecked; each caller narrows it. */
+  onEvent(name: EventName, data: unknown): void;
+  /** Refetch what the stream may have missed. */
+  onResync(): void;
+}
 
 /**
  * Listens to the server-sent event stream at `path` (e.g. `/admin/events`)
  * while signed in. `onEvent(name, data)` runs for each event. `onResync()`
- * runs after the browser reconnects, when the server says the stream fell
- * behind, and when the browser gives up reconnecting, so the caller can
- * refetch what it missed. The stream closes on
- * unmount, on sign-out, and when `path` becomes null.
+ * runs every time the stream opens (changes made while it was connecting are
+ * not replayed), when the server says the stream fell behind, and when the
+ * browser gives up reconnecting, so the caller can refetch what it missed.
+ * The stream closes on unmount, on sign-out, and when `path` becomes null.
  */
-export function useEventStream(path, { onEvent, onResync }) {
+export function useEventStream(
+  path: string | null,
+  { onEvent, onResync }: EventStreamHandlers,
+) {
   const token = useSelector(selectToken);
   // The latest handlers, so a re-render doesn't reopen the stream.
   const handlers = useRef({ onEvent, onResync });
@@ -29,13 +40,9 @@ export function useEventStream(path, { onEvent, onResync }) {
     url.searchParams.set("token", token);
     const source = new EventSource(url);
 
-    let hasOpened = false;
-    source.onopen = () => {
-      if (hasOpened) handlers.current.onResync();
-      hasOpened = true;
-    };
+    source.onopen = () => handlers.current.onResync();
     for (const name of EVENT_NAMES) {
-      source.addEventListener(name, (message) =>
+      source.addEventListener(name, (message: MessageEvent<string>) =>
         handlers.current.onEvent(name, JSON.parse(message.data)),
       );
     }

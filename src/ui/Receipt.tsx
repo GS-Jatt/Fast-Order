@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import styled from "styled-components";
 
 /* The shadow sits on a wrapper: a mask on the paper itself would cut it off. */
@@ -21,7 +22,13 @@ const Paper = styled.section`
 `;
 
 /** A paper receipt: perforated bottom edge, tabular numbers. Used by the bill and orders. */
-export function Receipt({ label, children }) {
+export function Receipt({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) {
   return (
     <Shadow>
       <Paper aria-label={label}>{children}</Paper>

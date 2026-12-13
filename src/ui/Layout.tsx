@@ -1,14 +1,14 @@
 import { Outlet, useMatches } from "react-router-dom";
-import { useSelector } from "react-redux";
 import styled from "styled-components";
 import Header from "./Header";
 import TabBar from "./TabBar";
 import Footer from "./Footer";
+import { useAppSelector } from "../app/hooks";
 import { selectToken } from "../features/auth/authSlice";
 import { useMeQuery } from "../features/auth/authApi";
 import { BillPanel } from "../features/cart/BillPanel";
 
-const Main = styled.main`
+const Main = styled.main<{ $withPanel: boolean }>`
   flex: 1;
   width: 100%;
   max-width: var(--content-max);
@@ -22,12 +22,22 @@ const Main = styled.main`
   }
 `;
 
+/** Route `handle`s are untyped in React Router; only `{ billPanel: true }` matters here. */
+function hasBillPanel(handle: unknown): boolean {
+  return (
+    typeof handle === "object" &&
+    handle !== null &&
+    "billPanel" in handle &&
+    handle.billPanel === true
+  );
+}
+
 export default function Layout() {
-  const token = useSelector(selectToken);
+  const token = useAppSelector(selectToken);
   // Confirms the saved token is still valid; a 401 signs the user out.
   useMeQuery(undefined, { skip: !token });
   // Routes opt in to the desktop bill panel with `handle: { billPanel: true }`.
-  const withPanel = useMatches().some((match) => match.handle?.billPanel);
+  const withPanel = useMatches().some((match) => hasBillPanel(match.handle));
 
   return (
     <>

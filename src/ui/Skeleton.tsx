@@ -6,7 +6,11 @@ const pulse = keyframes`
 `;
 
 /** A placeholder block shown while content loads. Size with `$w` / `$h` (any CSS length). */
-export const Skeleton = styled.span`
+export const Skeleton = styled.span<{
+  $w?: string;
+  $h?: string;
+  $radius?: string;
+}>`
   display: block;
   width: ${(p) => p.$w ?? "100%"};
   height: ${(p) => p.$h ?? "1em"};

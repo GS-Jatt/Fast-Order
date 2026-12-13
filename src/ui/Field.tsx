@@ -1,3 +1,9 @@
+import type {
+  ChangeEventHandler,
+  InputHTMLAttributes,
+  SelectHTMLAttributes,
+  TextareaHTMLAttributes,
+} from "react";
 import styled from "styled-components";
 
 const Wrap = styled.div`
@@ -46,6 +52,24 @@ const Wrap = styled.div`
  * is marked invalid and the error replaces the hint. `as="textarea"` for
  * multi-line input, `as="select"` with `<option>` children for a choice.
  */
+type ControlElement = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+
+type ControlAttributes = Omit<
+  InputHTMLAttributes<HTMLInputElement> &
+    TextareaHTMLAttributes<HTMLTextAreaElement> &
+    SelectHTMLAttributes<HTMLSelectElement>,
+  "id" | "onChange"
+>;
+
+interface FieldProps extends ControlAttributes {
+  id: string;
+  label: string;
+  hint?: string;
+  error?: string;
+  as?: "input" | "textarea" | "select";
+  onChange?: ChangeEventHandler<ControlElement>;
+}
+
 export function Field({
   id,
   label,
@@ -53,7 +77,7 @@ export function Field({
   error,
   as = "input",
   ...controlProps
-}) {
+}: FieldProps) {
   const Control = as;
   const message = error || hint;
   const messageId = message ? `${id}-message` : undefined;

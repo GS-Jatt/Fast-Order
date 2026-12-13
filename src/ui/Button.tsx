@@ -45,7 +45,14 @@ const variants = {
 };
 
 /** Shared button. `$variant`: primary | ghost | quiet; `$size`: sm | md | lg; `$block` fills the row. */
-export const Button = styled.button`
+type Size = keyof typeof sizes;
+type Variant = keyof typeof variants;
+
+export const Button = styled.button<{
+  $variant?: Variant;
+  $size?: Size;
+  $block?: boolean;
+}>`
   display: inline-flex;
   align-items: center;
   justify-content: center;

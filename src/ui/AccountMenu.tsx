@@ -1,9 +1,10 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { useDispatch } from "react-redux";
 import { Link } from "react-router-dom";
 import styled from "styled-components";
 import { LuClock, LuLogOut, LuUser } from "react-icons/lu";
 import { signOut } from "../app/api";
+import { useAppDispatch } from "../app/hooks";
+import type { User } from "../features/auth/types";
 
 const Wrap = styled.div`
   position: relative;
@@ -100,22 +101,23 @@ const ItemButton = styled.button`
   ${itemStyles}
 `;
 
-export default function AccountMenu({ user }) {
+export default function AccountMenu({ user }: { user: User }) {
   const [open, setOpen] = useState(false);
-  const wrapRef = useRef(null);
-  const triggerRef = useRef(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const panelId = useId();
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   useEffect(() => {
     if (!open) return;
-    function closeOnOutside(e) {
-      if (!wrapRef.current.contains(e.target)) setOpen(false);
+    function closeOnOutside(e: PointerEvent) {
+      if (!(e.target instanceof Node) || !wrapRef.current?.contains(e.target))
+        setOpen(false);
     }
-    function closeOnEscape(e) {
+    function closeOnEscape(e: KeyboardEvent) {
       if (e.key === "Escape") {
         setOpen(false);
-        triggerRef.current.focus();
+        triggerRef.current?.focus();
       }
     }
     document.addEventListener("pointerdown", closeOnOutside);

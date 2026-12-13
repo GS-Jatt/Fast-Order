@@ -7,9 +7,9 @@ import { useEffect, useRef } from "react";
  * the focused button unmounts and keyboard and screen reader users are
  * dropped at the top of the page.
  */
-export function useConfirmFocus(confirming) {
-  const keepRef = useRef(null);
-  const triggerRef = useRef(null);
+export function useConfirmFocus(confirming: boolean) {
+  const keepRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const wasConfirming = useRef(false);
 
   useEffect(() => {

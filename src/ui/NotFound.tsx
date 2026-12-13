@@ -3,7 +3,11 @@ import { Link } from "react-router-dom";
 import { Button } from "./Button";
 import { StateMessage } from "./StateMessage";
 
-export default function NotFound({ title = "This page isn't on the menu" }) {
+export default function NotFound({
+  title = "This page isn't on the menu",
+}: {
+  title?: string;
+}) {
   return (
     <StateMessage
       icon={<LuUtensils size={40} aria-hidden />}
