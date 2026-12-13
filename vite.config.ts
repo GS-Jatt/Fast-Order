@@ -8,5 +8,6 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
     env: { VITE_SERVER_URL: "http://api.test/" },
+    css: { include: [/src\/index\.css/] },
   },
 });
