@@ -5,7 +5,7 @@ const Panel = styled.section`
   align-items: center;
   gap: var(--space-5);
   margin-bottom: var(--space-4);
-  padding: var(--space-4) var(--space-5);
+  padding: var(--space-4) min(var(--space-5), 7.5vw);
   border-radius: var(--radius-md);
   background: var(--color-shell);
   color: var(--color-on-shell);

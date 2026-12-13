@@ -3,6 +3,7 @@ import styled from "styled-components";
 
 const Nav = styled.nav`
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
   margin: var(--space-3) 0 var(--space-5);
 `;

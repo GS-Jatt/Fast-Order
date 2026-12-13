@@ -26,6 +26,8 @@ const Inner = styled.div`
   height: var(--header-h);
   margin: 0 auto;
   padding: 0 calc(var(--gutter) - var(--space-2)) 0 var(--gutter);
+  /* Logo.tsx drops its wordmark when large text leaves no room for it. */
+  container-type: inline-size;
 `;
 
 const DesktopNav = styled.nav`

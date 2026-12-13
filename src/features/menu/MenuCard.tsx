@@ -15,6 +15,14 @@ const Card = styled.li`
   padding: var(--space-4) 0;
   border-bottom: 1px dashed var(--color-line);
 
+  /* A 320px phone at default text is 18rem wide; past that, large text would
+     squeeze the name beside the 7.5rem photo, so the photo goes on top. */
+  @container (max-width: 17rem) {
+    grid-template-columns: 1fr;
+    grid-template-areas: "photo" "info";
+    row-gap: var(--space-5);
+  }
+
   /* Wider screens: photo-led cards in a grid. */
   @media (min-width: 720px) {
     grid-template-columns: 1fr;

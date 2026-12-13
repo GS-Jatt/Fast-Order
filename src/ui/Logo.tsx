@@ -19,6 +19,13 @@ const Home = styled(Link)`
   & svg {
     flex: none;
   }
+  /* About 280px of bar at default text, so only large text on a phone hides
+     it; the link keeps its "Fast Order, menu" name. */
+  @container (max-width: 16rem) {
+    & span {
+      display: none;
+    }
+  }
 `;
 
 /** The same drawing as public/favicon.svg, in the current text colour so it fits any header. */

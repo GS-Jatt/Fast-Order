@@ -97,6 +97,7 @@ const Row = styled.li`
 const Info = styled.div`
   grid-area: info;
   min-width: 0;
+  overflow-wrap: anywhere;
 
   & strong {
     display: inline-flex;

@@ -18,6 +18,8 @@ const SEARCH_DEBOUNCE_MS = 300;
 const Grid = styled.ul`
   display: grid;
   list-style: none;
+  /* MenuCard stacks its photo when large text leaves the row too narrow. */
+  container-type: inline-size;
 
   @media (min-width: 720px) {
     grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));

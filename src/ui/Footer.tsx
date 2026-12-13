@@ -32,6 +32,9 @@ const Inner = styled.div`
     gap: var(--space-2) var(--space-4);
   }
   & a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     color: var(--color-ink);
     font-weight: 600;
   }

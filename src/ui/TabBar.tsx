@@ -13,6 +13,7 @@ const Dock = styled.div`
   padding-bottom: env(safe-area-inset-bottom);
   background: var(--color-surface);
   box-shadow: 0 -1px 0 var(--color-line), var(--shadow-2);
+  container-type: inline-size;
 
   @media (min-width: 1100px) {
     display: none;
@@ -22,7 +23,7 @@ const Dock = styled.div`
 const Tabs = styled.nav<{ $count: number }>`
   display: grid;
   grid-template-columns: repeat(${(p) => p.$count}, 1fr);
-  height: var(--tabbar-h);
+  min-height: var(--tabbar-h);
 `;
 
 const Tab = styled(NavLink)`
@@ -50,19 +51,26 @@ const Tab = styled(NavLink)`
   }
 `;
 
+const TabIcon = styled.span`
+  position: relative;
+  display: grid;
+`;
+
+/* Pinned to the icon and capped, so large text can't push it over the label;
+   the tab's name already says the count. */
 const Badge = styled.span`
   position: absolute;
-  top: 8px;
+  top: -4px;
   left: calc(50% + 6px);
-  min-width: 1.25rem;
+  min-width: min(1.25rem, 22px);
   padding: 0 4px;
   border-radius: var(--radius-pill);
   background: var(--color-brand);
   color: var(--color-on-brand);
-  font-size: 0.6875rem;
+  font-size: min(0.6875rem, 13px);
   font-weight: 750;
   font-variant-numeric: tabular-nums;
-  line-height: 1.25rem;
+  line-height: min(1.25rem, 22px);
   text-align: center;
 `;
 
@@ -86,6 +94,11 @@ const Summary = styled(NavLink)`
   & strong {
     margin-left: auto;
     font-variant-numeric: tabular-nums;
+  }
+  /* With large text on a phone the pill wraps to a third of the screen; the
+     Bill tab below goes to the same place, so the pill steps aside. */
+  @container (max-width: 19rem) {
+    display: none;
   }
 `;
 
@@ -123,9 +136,11 @@ export default function TabBar() {
           </Tab>
         )}
         <Tab to="/cart" aria-label={`Bill, ${itemCount} items`}>
-          <LuScrollText size={22} aria-hidden />
+          <TabIcon>
+            <LuScrollText size={22} aria-hidden />
+            {itemCount > 0 && <Badge aria-hidden>{itemCount}</Badge>}
+          </TabIcon>
           Bill
-          {itemCount > 0 && <Badge aria-hidden>{itemCount}</Badge>}
         </Tab>
       </Tabs>
     </Dock>

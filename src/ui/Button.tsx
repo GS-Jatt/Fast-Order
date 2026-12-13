@@ -2,18 +2,18 @@ import styled, { css } from "styled-components";
 
 const sizes = {
   sm: css`
-    min-height: 40px;
-    padding: 0 var(--space-4);
+    min-height: 44px;
+    padding: 0 min(var(--space-4), 5vw);
     font-size: var(--text-sm);
   `,
   md: css`
     min-height: 44px;
-    padding: 0 var(--space-5);
+    padding: 0 min(var(--space-5), 7.5vw);
     font-size: var(--text-md);
   `,
   lg: css`
     min-height: 52px;
-    padding: 0 var(--space-6);
+    padding: 0 min(var(--space-6), 10vw);
     font-size: var(--text-lg);
   `,
 };
@@ -62,13 +62,15 @@ export const Button = styled.button<{
   border-radius: var(--radius-pill);
   font-weight: 650;
   line-height: 1.1;
+  text-align: center;
   text-decoration: none;
-  white-space: nowrap;
   cursor: pointer;
   transition:
     background-color var(--dur-fast) var(--ease-out),
     transform var(--dur-fast) var(--ease-out);
   ${(p) => sizes[p.$size ?? "md"]}
+  /* Large text can wrap a label to two lines; keep it off the pill's edge. */
+  padding-block: var(--space-1);
   ${(p) => variants[p.$variant ?? "primary"]}
 
   &:active:not(:disabled) {

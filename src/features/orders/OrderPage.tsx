@@ -48,6 +48,7 @@ const Again = styled(ReorderButton)`
 
 const Layout = styled.div`
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
 
   @media (min-width: 900px) {
@@ -57,7 +58,8 @@ const Layout = styled.div`
 `;
 
 const Card = styled.section`
-  padding: var(--space-5);
+  /* Same side cap as Receipt: 7.5vw is the token's own 24px at 320px. */
+  padding: var(--space-5) min(var(--space-5), 7.5vw);
   border-radius: var(--radius-md);
   background: var(--color-surface);
   box-shadow: var(--shadow-1);

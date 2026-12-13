@@ -62,7 +62,8 @@
   --header-h: 60px;
   --tabbar-h: 64px;
   --content-max: 78rem;
-  --gutter: var(--space-4);
+  /* The vw cap only bites with large text on a narrow screen (5vw is 16px at 320px). */
+  --gutter: min(var(--space-4), 5vw);
   --panel-w: 23rem;
   --wide: 1100px;
 }
@@ -102,7 +103,7 @@
 
 @media (min-width: 720px) {
   :root {
-    --gutter: var(--space-5);
+    --gutter: min(var(--space-5), 5vw);
   }
 }
 
@@ -124,6 +125,14 @@
 html {
   -webkit-text-size-adjust: 100%;
   scrollbar-color: var(--color-line-strong) var(--color-bg);
+  /* Tabbing scrolls the focused control clear of the tab bar and bill pill. */
+  scroll-padding-bottom: calc(var(--tabbar-h) + 5rem);
+}
+
+@media (min-width: 1100px) {
+  html {
+    scroll-padding-bottom: 0;
+  }
 }
 
 #root {
@@ -150,6 +159,8 @@ h3 {
   line-height: 1.15;
   letter-spacing: -0.02em;
   text-wrap: balance;
+  /* A one-word dish name at 200% text can be wider than a phone. */
+  overflow-wrap: anywhere;
 }
 
 img {

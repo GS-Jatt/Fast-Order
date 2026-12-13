@@ -12,6 +12,7 @@ import { useCart } from "./useCart";
 
 const Lines = styled.ul`
   list-style: none;
+  container-type: inline-size;
 `;
 
 const Line = styled.li`
@@ -36,6 +37,7 @@ const Line = styled.li`
   & .name {
     grid-area: name;
     min-width: 0;
+    overflow-wrap: anywhere;
     font-weight: 650;
     line-height: 1.3;
   }
@@ -55,6 +57,20 @@ const Line = styled.li`
     display: flex;
     align-items: center;
     gap: var(--space-3);
+  }
+
+  /* The bill is 15rem wide on a 320px phone; narrower than 12rem means large
+     text, where the name gets its own row instead of a sliver beside the photo. */
+  @container (max-width: 12rem) {
+    grid-template-columns: 3rem minmax(0, 1fr);
+    grid-template-areas:
+      "photo total"
+      "name name"
+      "step step";
+
+    & .total {
+      justify-self: end;
+    }
   }
 `;
 

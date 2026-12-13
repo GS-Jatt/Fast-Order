@@ -17,13 +17,13 @@ const big = css`
 
 /* For bill lines, where the red pill would compete with the checkout button. */
 const quiet = css`
-  min-height: 40px;
+  min-height: 44px;
   background: var(--color-surface-sunk);
   color: var(--color-ink);
   box-shadow: none;
 
   & button {
-    width: 40px;
+    width: 44px;
   }
   & button:hover:not(:disabled) {
     background: var(--color-line);

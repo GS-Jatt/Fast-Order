@@ -9,7 +9,8 @@ const Shadow = styled.div`
 /* A paper bill: perforated bottom edge, dashed rules, tabular numbers. */
 const Paper = styled.section`
   --perforation: 10px;
-  padding: var(--space-5) var(--space-5)
+  /* 7.5vw is the token at 320px; it caps the sides only under large text. */
+  padding: var(--space-5) min(var(--space-5), 7.5vw)
     calc(var(--space-5) + var(--perforation));
   background: var(--color-surface);
   border-radius: var(--radius-md) var(--radius-md) 0 0;
