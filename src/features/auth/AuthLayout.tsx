@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import styled from "styled-components";
 import { DemoButtons } from "./DemoButtons";
@@ -53,6 +54,13 @@ export function AuthLayout({
   switchText,
   switchLabel,
   switchTo,
+}: {
+  title: string;
+  intro: string;
+  children: ReactNode;
+  switchText: string;
+  switchLabel: string;
+  switchTo: string;
 }) {
   return (
     <Card aria-labelledby="auth-title">

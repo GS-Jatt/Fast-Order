@@ -5,6 +5,7 @@ import { apiErrorMessage } from "../../app/api";
 import { Button } from "../../ui/Button";
 import { FormError } from "../../ui/FormError";
 import { useDemoSignInMutation } from "./authApi";
+import type { User } from "./types";
 
 const Wrap = styled.section`
   display: grid;
@@ -32,9 +33,9 @@ const Row = styled.div`
  */
 export function DemoButtons() {
   const [demoSignIn, { isLoading, originalArgs }] = useDemoSignInMutation();
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<string | null>(null);
 
-  async function tryAs(role) {
+  async function tryAs(role: User["role"]) {
     setError(null);
     try {
       await demoSignIn({ role }).unwrap();

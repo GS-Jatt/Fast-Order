@@ -6,7 +6,17 @@ export const EMAIL_MAX_CHARS = 254;
 export const PASSWORD_MIN_CHARS = 8;
 export const PASSWORD_MAX_CHARS = 128;
 
-function emailError(email) {
+export interface LoginForm {
+  email: string;
+  password: string;
+}
+export interface SignupForm extends LoginForm {
+  name: string;
+}
+/** Field name → message; a field with no entry is fine. */
+export type FormErrors<Form> = Partial<Record<keyof Form, string>>;
+
+function emailError(email: string): string | null {
   const trimmed = email.trim();
   if (!trimmed) return "Enter your email address.";
   const at = trimmed.indexOf("@");
@@ -20,8 +30,11 @@ function emailError(email) {
 }
 
 /** Field name → message for sign-in; empty when the form can be sent. */
-export function validateLogin({ email, password }) {
-  const errors = {};
+export function validateLogin({
+  email,
+  password,
+}: LoginForm): FormErrors<LoginForm> {
+  const errors: FormErrors<LoginForm> = {};
   const emailMessage = emailError(email);
   if (emailMessage) errors.email = emailMessage;
   if (!password) errors.password = "Enter your password.";
@@ -29,8 +42,12 @@ export function validateLogin({ email, password }) {
 }
 
 /** Field name → message for sign-up; empty when the form can be sent. */
-export function validateSignup({ name, email, password }) {
-  const errors = {};
+export function validateSignup({
+  name,
+  email,
+  password,
+}: SignupForm): FormErrors<SignupForm> {
+  const errors: FormErrors<SignupForm> = {};
   const trimmedName = name.trim();
   if (!trimmedName) errors.name = "Enter your name.";
   else if ([...trimmedName].length > NAME_MAX_CHARS)

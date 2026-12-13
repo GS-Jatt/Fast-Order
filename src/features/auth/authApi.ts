@@ -1,7 +1,16 @@
+import type { Dispatch } from "@reduxjs/toolkit";
 import { api } from "../../app/api";
+import type { LoginForm, SignupForm } from "./accountRules";
+import type { AuthResponse, User } from "./types";
 import { credentialsReceived, userRefreshed } from "./authSlice";
 
-async function storeCredentials(_arg, { dispatch, queryFulfilled }) {
+async function storeCredentials(
+  _arg: unknown,
+  {
+    dispatch,
+    queryFulfilled,
+  }: { dispatch: Dispatch; queryFulfilled: Promise<{ data: AuthResponse }> },
+) {
   try {
     const { data } = await queryFulfilled;
     dispatch(credentialsReceived(data));
@@ -12,7 +21,7 @@ async function storeCredentials(_arg, { dispatch, queryFulfilled }) {
 
 const authApi = api.injectEndpoints({
   endpoints: (build) => ({
-    login: build.mutation({
+    login: build.mutation<AuthResponse, LoginForm>({
       query: ({ email, password }) => ({
         url: "/auth/login",
         method: "POST",
@@ -20,7 +29,7 @@ const authApi = api.injectEndpoints({
       }),
       onQueryStarted: storeCredentials,
     }),
-    signup: build.mutation({
+    signup: build.mutation<AuthResponse, SignupForm>({
       query: ({ name, email, password }) => ({
         url: "/auth/signup",
         method: "POST",
@@ -29,7 +38,7 @@ const authApi = api.injectEndpoints({
       onQueryStarted: storeCredentials,
     }),
     /** A temporary demo account; `role` is "customer" or "staff". */
-    demoSignIn: build.mutation({
+    demoSignIn: build.mutation<AuthResponse, { role: User["role"] }>({
       query: ({ role }) => ({
         url: "/auth/demo",
         method: "POST",
@@ -37,7 +46,7 @@ const authApi = api.injectEndpoints({
       }),
       onQueryStarted: storeCredentials,
     }),
-    me: build.query({
+    me: build.query<User, void>({
       query: () => "/auth/me",
       async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
         try {

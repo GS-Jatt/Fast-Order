@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useSelector } from "react-redux";
 import { Navigate, useSearchParams } from "react-router-dom";
 import { apiErrorMessage } from "../../app/api";
 import { Button } from "../../ui/Button";
 import { Field } from "../../ui/Field";
-import { validateLogin } from "./accountRules";
+import { validateLogin, type FormErrors, type LoginForm } from "./accountRules";
 import { useLoginMutation } from "./authApi";
 import { selectCurrentUser, selectToken } from "./authSlice";
 import { FormError } from "../../ui/FormError";
@@ -20,10 +20,10 @@ export default function LoginPage() {
   const [login, { isLoading }] = useLoginMutation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState(null);
-  const [fieldErrors, setFieldErrors] = useState({});
+  const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FormErrors<LoginForm>>({});
 
-  async function handleSubmit(e) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
     const errors = validateLogin({ email, password });

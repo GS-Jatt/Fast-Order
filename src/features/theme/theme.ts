@@ -1,7 +1,9 @@
 export const THEME_STORAGE_KEY = "fastorder.theme";
 
 const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
-const listeners = new Set();
+export type Theme = "light" | "dark";
+
+const listeners = new Set<() => void>();
 
 /** The user's saved pick, or null when they never chose (or storage is blocked). */
 function savedTheme() {
@@ -13,7 +15,7 @@ function savedTheme() {
   }
 }
 
-function apply(theme) {
+function apply(theme: Theme) {
   const root = document.documentElement;
   root.dataset.theme = theme;
   // The browser bar matches the header; its colour lives in the --color-shell token.
@@ -27,7 +29,7 @@ export function currentTheme() {
   return document.documentElement.dataset.theme;
 }
 
-export function subscribeToTheme(notify) {
+export function subscribeToTheme(notify: () => void) {
   listeners.add(notify);
   return () => listeners.delete(notify);
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useSelector } from "react-redux";
 import { Navigate, useSearchParams } from "react-router-dom";
 import { apiErrorMessage } from "../../app/api";
@@ -9,6 +9,8 @@ import {
   PASSWORD_MAX_CHARS,
   PASSWORD_MIN_CHARS,
   validateSignup,
+  type FormErrors,
+  type SignupForm,
 } from "./accountRules";
 import { useSignupMutation } from "./authApi";
 import { selectCurrentUser, selectToken } from "./authSlice";
@@ -26,10 +28,10 @@ export default function SignupPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState(null);
-  const [fieldErrors, setFieldErrors] = useState({});
+  const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FormErrors<SignupForm>>({});
 
-  async function handleSubmit(e) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
     const errors = validateSignup({ name, email, password });
