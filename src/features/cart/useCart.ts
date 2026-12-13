@@ -15,7 +15,8 @@ export function useCart() {
   const { data: cart = EMPTY_CART, isLoading } = useGetCartQuery(undefined, {
     skip: !token,
   });
-  const [updateCart] = useUpdateCartMutation();
+  const [updateCart, { isLoading: isSaving, originalArgs: sentLines }] =
+    useUpdateCartMutation();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -46,6 +47,19 @@ export function useCart() {
     updateCart([]);
   }
 
+  /**
+   * True while an update sent from this hook call puts `menuItemId` on the
+   * bill and the server has not answered yet. New lines are not optimistic
+   * (they need the server's name and price), so this is the only signal.
+   */
+  function isAdding(menuItemId: number) {
+    return (
+      isSaving &&
+      quantityOf(menuItemId) === 0 &&
+      (sentLines?.some((l) => l.menuItemId === menuItemId && l.quantity > 0) ?? false)
+    );
+  }
+
   // isLoading: signed in but the first cart response has not arrived yet.
-  return { cart, itemCount, isLoading, quantityOf, setQuantity, clear };
+  return { cart, itemCount, isLoading, quantityOf, setQuantity, isAdding, clear };
 }

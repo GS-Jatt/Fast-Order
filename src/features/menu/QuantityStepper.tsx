@@ -1,9 +1,32 @@
 import { useEffect, useRef } from "react";
-import styled, { css } from "styled-components";
-import { LuMinus, LuPlus } from "react-icons/lu";
+import styled, { css, keyframes } from "styled-components";
+import { LuLoaderCircle, LuMinus, LuPlus } from "react-icons/lu";
 import { Button } from "../../ui/Button";
 import { MAX_QUANTITY, useCart } from "../cart/useCart";
 import type { MenuItem } from "./types";
+
+const spin = keyframes`
+  to {
+    transform: rotate(1turn);
+  }
+`;
+
+/* Turns while the dish is on its way to the bill; still under reduced motion,
+   where the icon swap alone carries the state. */
+const Spinner = styled(LuLoaderCircle)`
+  animation: ${spin} 0.8s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+`;
+
+const AddButton = styled(Button)`
+  /* Stays solid: dimming it over the photo would read as sold out. */
+  &[aria-busy="true"] {
+    cursor: progress;
+  }
+`;
 
 const big = css`
   min-height: 52px;
@@ -92,8 +115,9 @@ export function QuantityStepper({
   addLabel = "Add",
   quiet = false,
 }: QuantityStepperProps) {
-  const { quantityOf, setQuantity } = useCart();
+  const { quantityOf, setQuantity, isAdding } = useCart();
   const quantity = quantityOf(item.id);
+  const adding = isAdding(item.id);
   const onBill = quantity > 0;
   const addRef = useRef<HTMLButtonElement>(null);
   const moreRef = useRef<HTMLButtonElement>(null);
@@ -114,25 +138,40 @@ export function QuantityStepper({
   }
 
   if (!onBill) {
+    // aria-disabled, not disabled, while adding: a disabled button can drop
+    // focus, and the hand-off to One more needs it to stay here.
     return (
-      <Button
+      <AddButton
         ref={addRef}
         type="button"
         $size={size}
         disabled={item.soldOut}
-        onClick={() => change(1)}
+        aria-busy={adding || undefined}
+        aria-disabled={adding || undefined}
+        onClick={() => {
+          if (!adding) change(1);
+        }}
         aria-label={
-          item.soldOut ? `${item.name} is sold out` : `${addLabel} ${item.name}`
+          item.soldOut
+            ? `${item.name} is sold out`
+            : adding
+              ? `Adding ${item.name}`
+              : `${addLabel} ${item.name}`
         }
       >
         {item.soldOut ? (
           "Sold out"
         ) : (
           <>
-            <LuPlus size={18} aria-hidden /> {addLabel}
+            {adding ? (
+              <Spinner size={18} aria-hidden />
+            ) : (
+              <LuPlus size={18} aria-hidden />
+            )}{" "}
+            {addLabel}
           </>
         )}
-      </Button>
+      </AddButton>
     );
   }
 
