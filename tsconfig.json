@@ -13,8 +13,6 @@
     "verbatimModuleSyntax": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "allowJs": true,
-    "checkJs": false,
     "types": ["vite/client", "vitest/globals"]
   },
   "include": ["src", "vite.config.ts"]
