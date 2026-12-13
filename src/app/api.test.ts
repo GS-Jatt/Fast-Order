@@ -1,4 +1,21 @@
+import { cartApi } from "../features/cart/cartApi";
+import { failsWith, stubApi } from "../test/fakeApi";
+import { aCustomer, signedInAs } from "../test/renderWithStore";
 import { apiErrorMessage } from "./api";
+import { makeStore } from "./store";
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("a refused token", () => {
+  it("signs out, so an expired session ends on the login page instead of stale data", async () => {
+    stubApi({ "GET /cart": failsWith(401, "unauthorized") });
+    const store = makeStore(signedInAs(aCustomer));
+
+    await store.dispatch(cartApi.endpoints.getCart.initiate());
+
+    expect(store.getState().auth.token).toBeNull();
+  });
+});
 
 describe("apiErrorMessage", () => {
   it("shows the API's message as a sentence", () => {

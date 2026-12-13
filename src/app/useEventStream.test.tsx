@@ -97,4 +97,70 @@ describe("useEventStream", () => {
 
     expect(second.readyState).toBe(FakeEventSource.CLOSED);
   });
+
+  describe("after the browser gives up reconnecting", () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    it("opens the stream again a second later, so the board stays live after an API restart", () => {
+      listen();
+      const first = source();
+
+      act(() => first.fail("closed"));
+      act(() => vi.advanceTimersByTime(1000));
+
+      expect(FakeEventSource.instances).toHaveLength(2);
+      expect(source().url).toBe(first.url);
+    });
+
+    it("waits twice as long after each refused reopen", () => {
+      listen();
+      act(() => source().fail("closed"));
+      act(() => vi.advanceTimersByTime(1000));
+
+      act(() => source().fail("closed"));
+      act(() => vi.advanceTimersByTime(1999));
+      expect(FakeEventSource.instances).toHaveLength(2);
+
+      act(() => vi.advanceTimersByTime(1));
+      expect(FakeEventSource.instances).toHaveLength(3);
+    });
+
+    it("starts the wait over once a reopened stream connects", () => {
+      listen();
+      act(() => source().fail("closed"));
+      act(() => vi.advanceTimersByTime(1000));
+      act(() => source().open());
+
+      act(() => source().fail("closed"));
+      act(() => vi.advanceTimersByTime(1000));
+
+      expect(FakeEventSource.instances).toHaveLength(3);
+    });
+
+    it("never waits more than 30 seconds", () => {
+      listen();
+      for (const wait of [1000, 2000, 4000, 8000, 16000]) {
+        act(() => source().fail("closed"));
+        act(() => vi.advanceTimersByTime(wait));
+      }
+
+      act(() => source().fail("closed"));
+      act(() => vi.advanceTimersByTime(30000));
+
+      expect(FakeEventSource.instances).toHaveLength(7);
+    });
+
+    it("opens nothing more once signed out", () => {
+      const { store } = listen();
+      act(() => source().fail("closed"));
+
+      act(() => {
+        store.dispatch(loggedOut());
+      });
+      act(() => vi.advanceTimersByTime(60000));
+
+      expect(FakeEventSource.instances).toHaveLength(1);
+    });
+  });
 });
