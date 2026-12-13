@@ -4,12 +4,8 @@ import { LuArrowLeft, LuCircleSlash, LuWifiOff } from "react-icons/lu";
 import { BackLink } from "../../ui/BackLink";
 import { Button } from "../../ui/Button";
 import NotFound from "../../ui/NotFound";
-import {
-  Receipt,
-  ReceiptHead,
-  ReceiptNote,
-  ReceiptTotal,
-} from "../../ui/Receipt";
+import { Receipt } from "../../ui/Receipt";
+import { ReceiptHead, ReceiptNote, ReceiptTotal } from "../../ui/ReceiptParts";
 import { Skeleton } from "../../ui/Skeleton";
 import { StateMessage } from "../../ui/StateMessage";
 import { formatPaise } from "../../utils/money";

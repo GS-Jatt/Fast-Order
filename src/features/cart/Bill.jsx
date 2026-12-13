@@ -1,14 +1,10 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import styled from "styled-components";
-import { LuScrollText, LuAlertTriangle } from "react-icons/lu";
+import { LuScrollText, LuTriangleAlert } from "react-icons/lu";
 import { Button } from "../../ui/Button";
-import {
-  Receipt,
-  ReceiptHead,
-  ReceiptNote,
-  ReceiptTotal,
-} from "../../ui/Receipt";
+import { Receipt } from "../../ui/Receipt";
+import { ReceiptHead, ReceiptNote, ReceiptTotal } from "../../ui/ReceiptParts";
 import { formatPaise } from "../../utils/money";
 import { selectToken } from "../auth/authSlice";
 import { QuantityStepper } from "../menu/QuantityStepper";
@@ -173,7 +169,7 @@ export function Bill({ readOnly = false, headingLevel = 2 }) {
                 )}
                 {line.soldOut && (
                   <SoldOut>
-                    <LuAlertTriangle size={16} aria-hidden /> Sold out
+                    <LuTriangleAlert size={16} aria-hidden /> Sold out
                   </SoldOut>
                 )}
               </div>
