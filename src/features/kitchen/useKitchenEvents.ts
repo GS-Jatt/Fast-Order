@@ -1,17 +1,18 @@
-import { useDispatch } from "react-redux";
 import toast from "react-hot-toast";
 import { api } from "../../app/api";
+import { useAppDispatch } from "../../app/hooks";
 import { useEventStream } from "../../app/useEventStream";
+import { isOrderEvent } from "../orders/useOrderEvents";
 
 /** Keeps the kitchen board live and announces each new order. */
 export function useKitchenEvents() {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   useEventStream("/admin/events", {
-    onEvent(name, event) {
+    onEvent(name, data) {
       dispatch(api.util.invalidateTags(["Kitchen"]));
-      if (name === "order_placed") {
-        toast(`New order from ${event.deliveryName}`);
+      if (name === "order_placed" && isOrderEvent(data)) {
+        toast(`New order from ${data.deliveryName}`);
       }
     },
     onResync() {

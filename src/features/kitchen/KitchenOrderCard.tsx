@@ -9,8 +9,9 @@ import { formatPaise } from "../../utils/money";
 import { formatPlacedAt, shortOrderId } from "../orders/orderFormat";
 import { canCancel, nextStatus, statusLabel } from "../orders/orderStatus";
 import { StatusBadge } from "../orders/StatusBadge";
-import { useUpdateOrderStatusMutation } from "./kitchenApi";
-import { NEXT_ACTION_LABELS } from "./kitchenActions";
+import type { Order, OrderStatus } from "../orders/types";
+import { isConflict, useUpdateOrderStatusMutation } from "./kitchenApi";
+import { NEXT_ACTION_LABELS, isBoardStatus } from "./kitchenActions";
 
 const Card = styled.article`
   display: grid;
@@ -120,14 +121,14 @@ const DangerButton = styled(Button)`
  * One order on the kitchen board: who, what, and the next step. Cancelling
  * asks once more, since it can't be undone.
  */
-export function KitchenOrderCard({ order }) {
+export function KitchenOrderCard({ order }: { order: Order }) {
   const [update, { isLoading }] = useUpdateOrderStatusMutation();
   const [confirming, setConfirming] = useState(false);
   const { keepRef, triggerRef } = useConfirmFocus(confirming);
   const next = nextStatus(order.status);
   const short = shortOrderId(order.id);
 
-  async function move(status) {
+  async function move(status: OrderStatus) {
     try {
       await update({ id: order.id, status }).unwrap();
       toast.success(
@@ -135,7 +136,7 @@ export function KitchenOrderCard({ order }) {
       );
     } catch (err) {
       toast.error(
-        err?.status === 409
+        isConflict(err)
           ? "Someone else already moved this order"
           : apiErrorMessage(err),
       );
@@ -208,7 +209,7 @@ export function KitchenOrderCard({ order }) {
                 Cancel order
               </Button>
             )}
-            {next && (
+            {next && isBoardStatus(order.status) && (
               <NextButton
                 type="button"
                 $size="sm"

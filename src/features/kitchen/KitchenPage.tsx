@@ -1,19 +1,22 @@
 import { useState } from "react";
-import { useSelector } from "react-redux";
 import styled from "styled-components";
 import { LuChefHat, LuWifiOff } from "react-icons/lu";
+import { useAppSelector } from "../../app/hooks";
 import { Button } from "../../ui/Button";
 import { Skeleton } from "../../ui/Skeleton";
 import { StateMessage } from "../../ui/StateMessage";
 import { selectCurrentUser } from "../auth/authSlice";
 import { nextStatus } from "../orders/orderStatus";
+import type { Order } from "../orders/types";
 import { useGetKitchenOrdersQuery } from "./kitchenApi";
-import { BOARD_COLUMNS, columnTitle } from "./kitchenActions";
+import { BOARD_COLUMNS, columnTitle, type BoardStatus } from "./kitchenActions";
 import { KitchenNav } from "./KitchenNav";
 import { KitchenOrderCard } from "./KitchenOrderCard";
 import { useKitchenEvents } from "./useKitchenEvents";
 
 const DONE = "done";
+/** The phone tab on show: a board column, or the finished orders. */
+type Shown = BoardStatus | typeof DONE;
 
 const Head = styled.header`
 
@@ -84,7 +87,7 @@ const Board = styled.div`
   }
 `;
 
-const Column = styled.section`
+const Column = styled.section<{ $shown: boolean }>`
   display: ${(p) => (p.$shown ? "grid" : "none")};
   gap: var(--space-3);
   align-content: start;
@@ -134,11 +137,19 @@ const Empty = styled.p`
 `;
 
 /** Oldest first, so the order waiting longest is at the top. */
-function byAge(a, b) {
+function byAge(a: Order, b: Order) {
   return a.createdAt.localeCompare(b.createdAt);
 }
 
-function Lane({ title, orders, shown, as = Column, emptyText }) {
+interface LaneProps {
+  title: string;
+  orders: Order[];
+  shown: boolean;
+  as?: typeof Column | typeof Finished;
+  emptyText: string;
+}
+
+function Lane({ title, orders, shown, as = Column, emptyText }: LaneProps) {
   const Section = as;
   const id = `lane-${title.toLowerCase().replaceAll(" ", "-")}`;
   return (
@@ -157,8 +168,9 @@ function Lane({ title, orders, shown, as = Column, emptyText }) {
 
 /** The staff order board: new orders on the left, moving right as the kitchen works. */
 export default function KitchenPage() {
-  const user = useSelector(selectCurrentUser);
-  const [shown, setShown] = useState(BOARD_COLUMNS[0]);
+  const user = useAppSelector(selectCurrentUser);
+  // Undefined only if the board had no columns, which ORDER_STEPS rules out.
+  const [shown, setShown] = useState<Shown | undefined>(BOARD_COLUMNS[0]);
   const {
     data: orders,
     isLoading,
@@ -213,7 +225,7 @@ export default function KitchenPage() {
       </>
     );
   }
-  if (orders.length === 0) {
+  if (!orders || orders.length === 0) {
     return (
       <>
         {head}

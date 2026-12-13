@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ChangeEvent, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import styled from "styled-components";
 import toast from "react-hot-toast";
@@ -17,11 +17,15 @@ import {
   useGetCategoriesQuery,
   useUpdateMenuItemMutation,
 } from "../menu/menuApi";
+import type { Category, MenuItem } from "../menu/types";
+import type { FormErrors } from "../auth/accountRules";
+import { isConflict } from "./kitchenApi";
 import {
   IMAGE_HOSTS,
   formFromItem,
   menuItemBody,
   validateMenuItem,
+  type MenuItemForm,
 } from "./menuItemRules";
 
 const Form = styled.form`
@@ -83,8 +87,11 @@ const Submit = styled.div`
   gap: var(--space-3);
 `;
 
-/** Field ids, so the first invalid field can take focus. */
-const FIELD_IDS = {
+type TextField = Exclude<keyof MenuItemForm, "isVeg" | "soldOut">;
+type CheckField = Extract<keyof MenuItemForm, "isVeg" | "soldOut">;
+
+/** Field ids in form order, so the first invalid field can take focus. */
+const FIELD_IDS: Record<TextField, string> = {
   name: "dish-name",
   categoryId: "dish-category",
   price: "dish-price",
@@ -101,29 +108,34 @@ function Back() {
   );
 }
 
-function MenuItemForm({ item, categories }) {
+interface DishFormProps {
+  /** The dish to edit; absent when adding one. */
+  item?: MenuItem;
+  categories: Category[];
+}
+
+function DishForm({ item, categories }: DishFormProps) {
   const navigate = useNavigate();
   const [create, { isLoading: isCreating }] = useCreateMenuItemMutation();
   const [update, { isLoading: isUpdating }] = useUpdateMenuItemMutation();
   const [form, setForm] = useState(() => formFromItem(item, categories[0]?.id));
-  const [fieldErrors, setFieldErrors] = useState({});
-  const [error, setError] = useState(null);
+  const [fieldErrors, setFieldErrors] = useState<FormErrors<MenuItemForm>>({});
+  const [error, setError] = useState<string | null>(null);
   const isSaving = isCreating || isUpdating;
 
-  const set = (field) => (e) =>
-    setForm((current) => ({
-      ...current,
-      [field]: e.target.type === "checkbox" ? e.target.checked : e.target.value,
-    }));
+  const set = (field: TextField) => (e: ChangeEvent<{ value: string }>) =>
+    setForm((current) => ({ ...current, [field]: e.target.value }));
+  const check = (field: CheckField) => (e: ChangeEvent<HTMLInputElement>) =>
+    setForm((current) => ({ ...current, [field]: e.target.checked }));
 
-  async function handleSubmit(e) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
     const errors = validateMenuItem(form);
     setFieldErrors(errors);
-    const firstInvalid = Object.keys(errors)[0];
+    const firstInvalid = Object.entries(FIELD_IDS).find(([field]) => field in errors);
     if (firstInvalid) {
-      document.getElementById(FIELD_IDS[firstInvalid])?.focus();
+      document.getElementById(firstInvalid[1])?.focus();
       return;
     }
     const body = menuItemBody(form);
@@ -131,7 +143,7 @@ function MenuItemForm({ item, categories }) {
       if (item) await update({ id: item.id, ...body }).unwrap();
       else await create(body).unwrap();
     } catch (err) {
-      if (err?.status === 409) {
+      if (isConflict(err)) {
         setFieldErrors({ name: "There's already a dish with this name." });
         document.getElementById(FIELD_IDS.name)?.focus();
       } else {
@@ -212,14 +224,14 @@ function MenuItemForm({ item, categories }) {
       <Checks>
         <legend>Details</legend>
         <label>
-          <input type="checkbox" checked={form.isVeg} onChange={set("isVeg")} />
+          <input type="checkbox" checked={form.isVeg} onChange={check("isVeg")} />
           Vegetarian
         </label>
         <label>
           <input
             type="checkbox"
             checked={form.soldOut}
-            onChange={set("soldOut")}
+            onChange={check("soldOut")}
           />
           Sold out
         </label>
@@ -282,13 +294,15 @@ export default function MenuItemFormPage() {
     );
   }
 
-  const item = id ? menuQuery.data.find((dish) => String(dish.id) === id) : null;
+  // Only an uninitialized query gets here without data.
+  if (!menuQuery.data || !categoriesQuery.data) return null;
+  const item = id ? menuQuery.data.find((dish) => String(dish.id) === id) : undefined;
   if (id && !item) return <NotFound title="That dish isn't on the menu" />;
 
   return (
     <>
       <Back />
-      <MenuItemForm
+      <DishForm
         key={id ?? "new"}
         item={item}
         categories={categoriesQuery.data}

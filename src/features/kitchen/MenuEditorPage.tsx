@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import styled from "styled-components";
 import toast from "react-hot-toast";
@@ -15,6 +15,7 @@ import {
   useGetCategoriesQuery,
   useUpdateMenuItemMutation,
 } from "../menu/menuApi";
+import type { MenuItem } from "../menu/types";
 import { VegMark } from "../menu/VegMark";
 import { KitchenNav } from "./KitchenNav";
 
@@ -191,7 +192,7 @@ const DangerButton = styled(Button)`
   }
 `;
 
-function DishRow({ item }) {
+function DishRow({ item }: { item: MenuItem }) {
   const [update, { isLoading: isSaving }] = useUpdateMenuItemMutation();
   const [archive, { isLoading: isRemoving }] = useArchiveMenuItemMutation();
   const [confirming, setConfirming] = useState(false);
@@ -292,7 +293,7 @@ export default function MenuEditorPage() {
   const menuQuery = useGetAdminMenuQuery();
   const categoriesQuery = useGetCategoriesQuery();
 
-  let content;
+  let content: ReactNode;
   if (menuQuery.isLoading || categoriesQuery.isLoading) {
     content = (
       <Rows aria-hidden="true">
@@ -323,8 +324,10 @@ export default function MenuEditorPage() {
       </StateMessage>
     );
   } else {
-    content = categoriesQuery.data.map((category) => {
-      const dishes = menuQuery.data.filter(
+    // Both have loaded here; the fallbacks only satisfy the types.
+    const menu = menuQuery.data ?? [];
+    content = (categoriesQuery.data ?? []).map((category) => {
+      const dishes = menu.filter(
         (item) => item.categoryId === category.id,
       );
       if (dishes.length === 0) return null;

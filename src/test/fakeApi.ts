@@ -10,9 +10,22 @@ export function replies(...bodies: unknown[]) {
   return new Replies(bodies);
 }
 
+class ErrorReply {
+  constructor(
+    readonly status: number,
+    readonly message: string,
+  ) {}
+}
+
+/** Answers with an HTTP error carrying the API's `{ "error": message }` body. */
+export function failsWith(status: number, message: string) {
+  return new ErrorReply(status, message);
+}
+
 /**
  * Replaces `fetch` with canned JSON per `"METHOD /path"` (the path after
- * `/api/v1`, without the query string). A body of `undefined` answers 204.
+ * `/api/v1`, without the query string). A body of `undefined` answers 204;
+ * `failsWith(status, message)` answers an error.
  * Unknown routes answer 501 so a missing stub shows up as an error state.
  */
 export function stubApi(routes: Record<string, unknown>) {
@@ -33,6 +46,9 @@ export function stubApi(routes: Record<string, unknown>) {
     const body = bodyFor(route);
     calls.set(route, (calls.get(route) ?? 0) + 1);
     if (body === NO_REPLY) return new Promise<Response>(() => {});
+    if (body instanceof ErrorReply) {
+      return Response.json({ error: body.message }, { status: body.status });
+    }
     return body === undefined ? new Response(null, { status: 204 }) : Response.json(body);
   });
   vi.stubGlobal("fetch", fetchMock);
